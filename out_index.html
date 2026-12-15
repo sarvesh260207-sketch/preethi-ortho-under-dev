@@ -270,7 +270,7 @@ var response=await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'cors',redirect:'fo
 if(!response.ok)throw new Error('The booking service returned HTTP '+response.status);
 var result=await response.json();
 if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'The booking could not be submitted.');
-$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் கோரிக்கை பெறப்பட்டது. உறுதிப்படுத்த மருத்துவமனை தொடர்பு கொள்ளும்.'):('Thank you, '+n+'. Your appointment request has been received. The clinic will contact you to confirm the slot. A confirmation email has been sent to '+email+'.');
+$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் கோரிக்கை பெறப்பட்டது. உறுதிப்படுத்த மருத்துவமனை தொடர்பு கொள்ளும்.'):('Thank you, '+n+'. Your appointment request has been received and the clinic has been notified at preethiod2026@gmail.com. A receipt has been sent to '+email+'. The clinic will contact you to confirm the slot.');
 closeModal();$('sm').style.display='flex';form.reset();
 }catch(err){
 alert(L==='ta'?'முன்பதிவை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.':'We could not submit your appointment. Please try again or use WhatsApp booking. Details: '+err.message);
