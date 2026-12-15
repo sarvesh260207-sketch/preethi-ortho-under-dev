@@ -177,13 +177,13 @@ function logToSheet(a) {
 
 function clean(value, maxLength) {
   return String(value == null ? "" : value)
-    .replace(/[\\r\\n\\t]+/g, " ")
+    .replace(/[\r\n\t]+/g, " ")
     .trim()
     .slice(0, maxLength);
 }
 
 function isValidEmail(email) {
-  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function jsonResponse(value) {
