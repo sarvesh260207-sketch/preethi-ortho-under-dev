@@ -8,7 +8,7 @@
  * Website sends JSON fields: name, email, phone, service, date, time, notes.
  */
 
-const ADMIN_EMAIL = "sarvesh260207@gmail.com";
+const ADMIN_EMAIL = "preethiod2026@gmail.com";
 const CLINIC_NAME = "Preethi Ortho and Diabetes Care";
 const CLINIC_ADDRESS = "77, Radha Nagar Main Rd, Srinivasapuram, Chromepet, Tambaram, Tamil Nadu 600044";
 
