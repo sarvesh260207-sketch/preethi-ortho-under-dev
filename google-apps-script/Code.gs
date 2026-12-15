@@ -1,16 +1,29 @@
 /**
- * Preethi Ortho and Diabetes Care — appointment request endpoint
+ * Preethi Ortho and Diabetes Care — appointment booking email service
  *
- * Deploy as a Google Apps Script Web App:
- * Execute as: Me
- * Who has access: Anyone
+ * Deploy this project as a Web App:
+ *   Execute as: Me
+ *   Who has access: Anyone
  *
- * Website sends JSON fields: name, email, phone, service, date, time, notes.
+ * Website JSON fields:
+ *   name, email, phone, service, date, time, notes
+ *
+ * Clinic booking notifications ALWAYS go to ADMIN_EMAIL.
+ * Patient receipts go to the email address supplied in the booking form.
  */
 
 const ADMIN_EMAIL = "preethiod2026@gmail.com";
 const CLINIC_NAME = "Preethi Ortho and Diabetes Care";
-const CLINIC_ADDRESS = "77, Radha Nagar Main Rd, Srinivasapuram, Chromepet, Tambaram, Tamil Nadu 600044";
+const CLINIC_ADDRESS =
+  "77, Radha Nagar Main Rd, Srinivasapuram, Chromepet, Tambaram, Tamil Nadu 600044";
+
+function doGet() {
+  return jsonResponse({
+    status: "success",
+    service: "Preethi Ortho appointment service",
+    message: "The booking endpoint is active."
+  });
+}
 
 function doPost(e) {
   try {
@@ -19,102 +32,158 @@ function doPost(e) {
     }
 
     const data = JSON.parse(e.postData.contents);
-    const name = String(data.name || "").trim();
-    const email = String(data.email || "").trim();
-    const phone = String(data.phone || "").trim();
-    const service = String(data.service || "General Consultation").trim();
-    const date = String(data.date || "").trim();
-    const time = String(data.time || "").trim();
-    const notes = String(data.notes || "").trim();
 
-    if (!name || !email || !phone || !date || !time) {
-      throw new Error("Please provide name, email, phone, preferred date and preferred time.");
+    const appointment = {
+      name: clean(data.name, 100),
+      email: clean(data.email, 254).toLowerCase(),
+      phone: clean(data.phone, 18),
+      service: clean(data.service || "General Consultation", 120),
+      date: clean(data.date, 30),
+      time: clean(data.time, 60),
+      notes: clean(data.notes, 1000)
+    };
+
+    if (
+      !appointment.name ||
+      !appointment.email ||
+      !appointment.phone ||
+      !appointment.date ||
+      !appointment.time
+    ) {
+      throw new Error(
+        "Please provide your name, email, phone number, preferred date and preferred time."
+      );
     }
-    if (!isValidEmail(email)) {
-      throw new Error("Please provide a valid patient email address.");
+
+    if (!isValidEmail(appointment.email)) {
+      throw new Error("Please enter a valid patient email address.");
     }
 
-    // Log to the active spreadsheet when this script is spreadsheet-bound.
-    logToSheet(name, email, phone, service, date, time, notes);
+    // Save the request when this Apps Script is linked to a spreadsheet.
+    // Email notifications continue to work if no spreadsheet is attached.
+    logToSheet(appointment);
 
-    sendAdminEmail(name, email, phone, service, date, time, notes);
-    sendPatientEmail(name, email, service, date, time);
+    // Clinic-side notification is always delivered to ADMIN_EMAIL.
+    sendClinicNotification(appointment);
+
+    // Patient receipt is delivered to the email entered in the form.
+    sendPatientReceipt(appointment);
 
     return jsonResponse({
       status: "success",
-      message: "Appointment request received. The clinic will contact the patient to confirm the slot."
+      message:
+        "Appointment request received. The clinic has been notified and a receipt has been emailed to the patient."
     });
-  } catch (err) {
-    console.error(err);
-    return jsonResponse({ status: "error", message: err.message || String(err) });
+
+  } catch (error) {
+    console.error("Appointment submission failed: " + error.message);
+    return jsonResponse({
+      status: "error",
+      message: error.message || "Unable to process the appointment request."
+    });
   }
 }
 
-function sendAdminEmail(name, email, phone, service, date, time, notes) {
-  const subject = "New Appointment Request: " + name + " — " + service;
+function sendClinicNotification(a) {
+  const subject =
+    "New Appointment Request — " + a.name + " (" + a.service + ")";
+
   const body =
     "A new appointment request was submitted through the clinic website.\n\n" +
-    "Patient name: " + name + "\n" +
-    "Patient email: " + email + "\n" +
-    "Phone: " + phone + "\n" +
-    "Department: " + service + "\n" +
-    "Preferred date: " + date + "\n" +
-    "Preferred time: " + time + "\n" +
-    "Notes: " + (notes || "None provided") + "\n\n" +
-    "Please contact the patient to review and confirm the requested slot. " +
-    "This is an appointment request, not a confirmed booking.\n\n" +
+    "PATIENT DETAILS\n" +
+    "Name: " + a.name + "\n" +
+    "Email: " + a.email + "\n" +
+    "Phone: " + a.phone + "\n\n" +
+    "APPOINTMENT DETAILS\n" +
+    "Department / Service: " + a.service + "\n" +
+    "Preferred date: " + a.date + "\n" +
+    "Preferred time: " + a.time + "\n" +
+    "Symptoms / Notes: " + (a.notes || "None provided") + "\n\n" +
+    "ACTION REQUIRED\n" +
+    "Please contact the patient to check availability and confirm the slot. " +
+    "This is a booking request, not a confirmed appointment.\n\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
     to: ADMIN_EMAIL,
+    replyTo: a.email,
     subject: subject,
     body: body,
     name: CLINIC_NAME + " Website"
   });
 }
 
-function sendPatientEmail(name, email, service, date, time) {
-  const subject = "Appointment Request Received — " + CLINIC_NAME;
+function sendPatientReceipt(a) {
+  const subject = "We received your appointment request — " + CLINIC_NAME;
+
   const body =
-    "Dear " + name + ",\n\n" +
-    "Thank you for contacting " + CLINIC_NAME + ". We have received your appointment request with the following details:\n\n" +
-    "Department: " + service + "\n" +
-    "Preferred date: " + date + "\n" +
-    "Preferred time: " + time + "\n\n" +
-    "This email confirms receipt of your request only; your appointment is not yet confirmed. " +
-    "Our clinic team will contact you to review availability and confirm the slot.\n\n" +
+    "Dear " + a.name + ",\n\n" +
+    "Thank you for contacting " + CLINIC_NAME + ". " +
+    "We have received your appointment request.\n\n" +
+    "YOUR REQUEST\n" +
+    "Department / Service: " + a.service + "\n" +
+    "Preferred date: " + a.date + "\n" +
+    "Preferred time: " + a.time + "\n\n" +
+    "This email confirms receipt of your request only. Your appointment is " +
+    "not confirmed yet. Our clinic team will contact you after checking availability.\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
   MailApp.sendEmail({
-    to: email,
+    to: a.email,
+    replyTo: ADMIN_EMAIL,
     subject: subject,
     body: body,
     name: CLINIC_NAME
   });
 }
 
-function logToSheet(name, email, phone, service, date, time, notes) {
+function logToSheet(a) {
   try {
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-    if (!spreadsheet) return; // No spreadsheet attached: email notifications still work.
+    if (!spreadsheet) return;
 
     let sheet = spreadsheet.getSheetByName("Appointments");
+
     if (!sheet) {
       sheet = spreadsheet.insertSheet("Appointments");
       sheet.appendRow([
-        "Timestamp", "Patient Name", "Email", "Phone",
-        "Service", "Preferred Date", "Preferred Time", "Notes"
+        "Timestamp",
+        "Patient Name",
+        "Patient Email",
+        "Phone",
+        "Service",
+        "Preferred Date",
+        "Preferred Time",
+        "Notes"
       ]);
     }
-    sheet.appendRow([new Date(), name, email, phone, service, date, time, notes]);
-  } catch (err) {
-    console.error("Sheet logging skipped: " + err.message);
+
+    sheet.appendRow([
+      new Date(),
+      a.name,
+      a.email,
+      a.phone,
+      a.service,
+      a.date,
+      a.time,
+      a.notes
+    ]);
+  } catch (error) {
+    // A sheet issue must not prevent the email notifications.
+    console.error("Appointment sheet logging skipped: " + error.message);
   }
 }
 
+function clean(value, maxLength) {
+  return String(value == null ? "" : value)
+    .replace(/[\\r\\n\\t]+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
 }
 
 function jsonResponse(value) {
