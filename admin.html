@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic Admin | Preethi Ortho & Diabetes Care</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--blue:#174b91;--navy:#102d52;--bg:#f4f7fb;--line:#e3eaf2;--muted:#64748b;--green:#137a55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b45;font:15px/1.5 Inter,Arial,sans-serif}button,input,select{font:inherit}.shell{max-width:1240px;margin:auto;padding:28px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.brand{font-weight:800;color:var(--navy);font-size:19px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:500}.btn{border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#e8eef7;color:var(--navy)}.btn:disabled{opacity:.55;cursor:wait}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 12px 35px #183b6410}.login{max-width:420px;margin:8vh auto}.login h1{font-size:24px;margin:0 0 6px}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:13px;margin:15px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d8e1ec;border-radius:10px;background:#fff;color:#172b45}input:focus,select:focus{outline:2px solid #b9d1f3;border-color:var(--blue)}.error{color:#b42318;margin-top:12px;min-height:20px;font-size:13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:18px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:27px;color:var(--navy)}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}.toolbar input{max-width:300px}.toolbar select{max-width:190px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:#f8fafc}td{font-size:13px}.patient{font-weight:800;color:var(--navy)}.sub{display:block;color:var(--muted);margin-top:3px}.status{min-width:132px;padding:8px;border-radius:8px;border:1px solid var(--line)}.empty{text-align:center;padding:40px;color:var(--muted)}.hidden{display:none!important}.detail{white-space:pre-wrap;max-width:240px}.notice{font-size:12px;color:var(--muted);margin-top:16px}@media(max-width:700px){.shell{padding:18px 12px}.stats{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="shell">
+ <div class="panel login">
+  <div class="brand">PREETHI ORTHO <small>AND DIABETES CARE · PRIVATE ADMIN</small></div>
+  <h1 style="margin-top:28px">Clinic administration</h1>
+  <p class="muted">Sign in to securely manage appointment requests.</p>
+  <form id="loginForm">
+   <label for="username">Admin username</label><input id="username" autocomplete="username" value="preethiorthoanddiabetes" required>
+   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+   <button class="btn" id="loginBtn" style="width:100%;margin-top:20px">Sign in</button>
+   <div class="error" id="loginError" role="alert"></div>
+  </form>
+  <p class="notice">Authorised clinic staff only. Patient information is confidential.</p>
+ </div>
+</div>
+<div id="appView" class="shell hidden">
+ <header class="top"><div class="brand">PREETHI ORTHO <small>AND DIABETES CARE · APPOINTMENT MANAGEMENT</small></div><button class="btn secondary" id="logoutBtn">Sign out</button></header>
+ <h1 style="margin:0;color:var(--navy)">Appointments</h1><p class="muted" style="margin-top:4px">Review patient requests and update their appointment status.</p>
+ <section class="stats">
+  <div class="stat"><span>Total appointments</span><strong id="total">0</strong></div>
+  <div class="stat"><span>Today's requests</span><strong id="today">0</strong></div>
+  <div class="stat"><span>Awaiting confirmation</span><strong id="pending">0</strong></div>
+  <div class="stat"><span>Confirmed</span><strong id="confirmed">0</strong></div>
+ </section>
+ <section class="panel">
+  <div class="toolbar"><input id="search" placeholder="Search name, phone or email"><select id="statusFilter"><option value="">All statuses</option><option>Requested</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select><button class="btn secondary" id="refreshBtn">Refresh</button><button class="btn" id="exportBtn">Export CSV</button></div>
+  <div id="tableArea" class="tablewrap"><div class="empty">Loading appointments…</div></div>
+ </section>
+ <p class="notice">Patient information is visible only to the authorised clinic administrator. Handle and export records in accordance with the clinic's privacy practices.</p>
+</div>
+<script>
+const SUPABASE_URL='https://zplzwbhmjgaffqeruzzf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-NhrVTfo4NRUDCXNVIygQA_hZtUD6-P';
+const ADMIN_EMAIL='preethiod2026@gmail.com';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);let rows=[];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on)}
+async function checkSession(){const {data}=await db.auth.getSession();if(data.session&&data.session.user.email===ADMIN_EMAIL){showApp(true);await loadRows()}else{if(data.session)await db.auth.signOut();showApp(false)}}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginBtn').disabled=true;try{const username=$('username').value.trim();if(username!=='preethiorthoanddiabetes')throw new Error('Invalid admin username or password.');const {data,error}=await db.auth.signInWithPassword({email:ADMIN_EMAIL,password:$('password').value});if(error)throw error;if(data.user.email!==ADMIN_EMAIL){await db.auth.signOut();throw new Error('This account is not authorised for clinic administration.')}showApp(true);await loadRows()}catch(err){$('loginError').textContent=err.message||'Sign-in failed.'}finally{$('loginBtn').disabled=false}});
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();showApp(false);$('password').value=''};
+async function loadRows(){ $('tableArea').innerHTML='<div class="empty">Loading appointments…</div>';const {data,error}=await db.from('appointments').select('*').order('created_at',{ascending:false});if(error){$('tableArea').innerHTML='<div class="empty">Could not load appointments: '+esc(error.message)+'</div>';return}rows=data||[];render()}
+function render(){const today=new Date().toLocaleDateString('en-CA');$('total').textContent=rows.length;$('today').textContent=rows.filter(r=>r.appointment_date===today).length;$('pending').textContent=rows.filter(r=>r.status==='Requested').length;$('confirmed').textContent=rows.filter(r=>r.status==='Confirmed').length;const q=$('search').value.trim().toLowerCase(),st=$('statusFilter').value;const filtered=rows.filter(r=>(!st||r.status===st)&&[r.patient_name,r.email,r.phone,r.service].some(v=>String(v||'').toLowerCase().includes(q)));if(!filtered.length){$('tableArea').innerHTML='<div class="empty">No matching appointments found.</div>';return}let out='<table><thead><tr><th>Patient</th><th>Appointment</th><th>Service</th><th>Reason / symptoms</th><th>Received</th><th>Status</th></tr></thead><tbody>';for(const r of filtered){out+='<tr><td><span class="patient">'+esc(r.patient_name)+'</span><span class="sub">'+esc(r.phone)+'</span><span class="sub">'+esc(r.email)+'</span></td><td>'+esc(r.appointment_date)+'<span class="sub">'+esc(r.appointment_time)+'</span></td><td>'+esc(r.service)+'</td><td><div class="detail">'+esc(r.symptoms||'—')+'</div></td><td>'+esc(new Date(r.created_at).toLocaleString())+'</td><td><select class="status" data-id="'+esc(r.id)+'">'+['Requested','Confirmed','Completed','Cancelled'].map(s=>'<option '+(r.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></td></tr>'}out+='</tbody></table>';$('tableArea').innerHTML=out;document.querySelectorAll('.status[data-id]').forEach(sel=>sel.addEventListener('change',async()=>{sel.disabled=true;const {error}=await db.from('appointments').update({status:sel.value}).eq('id',sel.dataset.id);if(error){alert('Could not update status: '+error.message);await loadRows()}else{const r=rows.find(x=>x.id===sel.dataset.id);if(r)r.status=sel.value;render()}}))}
+$('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);$('refreshBtn').onclick=loadRows;
+$('exportBtn').onclick=()=>{const cols=['patient_name','email','phone','service','appointment_date','appointment_time','symptoms','status','admin_notes','created_at'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='preethi-clinic-appointments.csv';a.click();URL.revokeObjectURL(a.href)};
+db.auth.onAuthStateChange((_event,session)=>{if(!session)showApp(false)});checkSession();
+</script>
+</body></html>
