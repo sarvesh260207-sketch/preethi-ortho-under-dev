@@ -108,7 +108,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 .clinic-gallery figcaption b{display:block;font:600 1.1rem var(--serif);letter-spacing:.01em}
 .clinic-gallery figcaption small{display:block;margin-top:4px;opacity:.92;font-size:.78rem;line-height:1.4}
 @media(max-width:600px){.clinic-gallery{gap:14px}.clinic-gallery figure{flex-basis:88vw;aspect-ratio:4/3}.gallery-controls button{width:40px;height:40px}}
-</style></head>
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n</head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
@@ -305,6 +305,9 @@ window.openModalService=function(s){$('ss').value=s;openModal()};
 window.closeModal=function(){$('bm').style.display='none'};
 window.closeSuccessModal=function(){$('sm').style.display='none'};
 var APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbzfpsQQSbojQf5ZQ4cDrKCSavpbJSfkF9Q09hsu80Weshha51LrBQwXbT-VmlYsKL89/exec';
+var SUPABASE_URL='https://zplzwbhmjgaffqeruzzf.supabase.co';
+var SUPABASE_PUBLISHABLE_KEY='sb_publishable_-NhrVTfo4NRUDCXNVIygQA_hZtUD6-P';
+var supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 window.handleBooking=async function(e){
 e.preventDefault();
 var form=$('af'),submit=form.querySelector('button[type="submit"]'),n=$('pn').value.trim(),email=$('pe').value.trim(),p=$('pp').value.trim();
@@ -312,14 +315,20 @@ var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value
 if(!form.reportValidity())return;
 submit.disabled=true;submit.textContent=L==='ta'?'அனுப்புகிறது…':'Submitting…';
 try{
+var saved=await supabaseClient.from('appointments').insert([{patient_name:payload.name,email:payload.email,phone:payload.phone,service:payload.service,appointment_date:payload.date,appointment_time:payload.time,symptoms:payload.notes}]);
+if(saved.error)throw new Error('Appointment could not be saved to the clinic system: '+saved.error.message);
+var emailNotice='The appointment has been saved. The clinic will contact you to confirm your slot.';
+try{
 var response=await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-if(!response.ok)throw new Error('The booking service returned HTTP '+response.status);
+if(!response.ok)throw new Error('Email service returned HTTP '+response.status);
 var result=await response.json();
-if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'The booking could not be submitted.');
-$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் கோரிக்கை பெறப்பட்டது. உறுதிப்படுத்த மருத்துவமனை தொடர்பு கொள்ளும்.'):('Thank you, '+n+'. Your appointment request has been received. The clinic will contact you to confirm the slot. A confirmation email has been sent to '+email+'.');
+if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'Email notification was not confirmed.');
+emailNotice='A confirmation email has also been requested for '+email+'.';
+}catch(emailErr){console.error('Apps Script notification issue:',emailErr);emailNotice=' Your request is saved, but the email notification could not be confirmed. Please call the clinic if you need immediate confirmation.';}
+$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் கோரிக்கை பதிவு செய்யப்பட்டது. மருத்துவமனை உங்கள் நேரத்தை உறுதிப்படுத்த தொடர்பு கொள்ளும்.'):('Thank you, '+n+'. Your appointment request has been saved. '+emailNotice);
 closeModal();$('sm').style.display='flex';form.reset();
 }catch(err){
-alert(L==='ta'?'முன்பதிவை அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.':'We could not submit your appointment. Please try again or use WhatsApp booking. Details: '+err.message);
+alert(L==='ta'?'முன்பதிவை பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.':'We could not save your appointment. Please try again or use WhatsApp booking. Details: '+err.message);
 }finally{submit.disabled=false;submit.textContent=L==='ta'?'முன்பதிவு கோரிக்கை':'Request appointment'}
 };
 window.addEventListener('click',function(e){if(e.target===$('bm'))closeModal();if(e.target===$('sm'))closeSuccessModal()});
