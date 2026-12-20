@@ -315,7 +315,7 @@ var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value
 if(!form.reportValidity())return;
 submit.disabled=true;submit.textContent=L==='ta'?'அனுப்புகிறது…':'Submitting…';
 try{
-var saved=await supabaseClient.from('appointments').insert([{patient_name:payload.name,email:payload.email,phone:payload.phone,service:payload.service,appointment_date:payload.date,appointment_time:payload.time,symptoms:payload.notes}]);
+var saved=await supabaseClient.from('appointments').insert([{patient_name:payload.name,email:payload.email,phone:payload.phone,service:payload.service,appointment_date:payload.date,appointment_time:payload.time,symptoms:payload.notes,status:'Confirmed'}]);
 if(saved.error)throw new Error('Appointment could not be saved to the clinic system: '+saved.error.message);
 var emailNotice='The appointment has been saved. The clinic will contact you to confirm your slot.';
 try{
