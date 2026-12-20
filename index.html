@@ -100,9 +100,12 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 .gallery-controls button{width:44px;height:44px;border:1px solid var(--ln);border-radius:50%;background:var(--card);color:var(--tx);font-size:22px;cursor:pointer;box-shadow:0 5px 18px rgba(20,50,90,.08)}
 .gallery-controls button:hover{background:var(--ink);color:#fff}
 .clinic-gallery{display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 22px;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
-.clinic-gallery figure{flex:0 0 min( min(78vw, 440px), 440px);margin:0;min-width:0;scroll-snap-align:start;border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 12px 32px -22px rgba(21,80,184,.45);display:flex;flex-direction:column}
-.clinic-gallery figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;object-position:center;background:#f7f8fa}
-.clinic-gallery figcaption{padding:15px 18px 17px;background:var(--card);color:var(--tx);border-top:1px solid var(--ln);min-height:78px}
+.clinic-gallery figure{flex:0 0 min( min(78vw, 440px), 440px);margin:0;min-width:0;scroll-snap-align:start;border:2px solid #1d4f91;border-radius:20px;overflow:hidden;background:#eaf1fa;box-shadow:0 12px 30px -12px rgba(15,54,105,.34),0 0 0 4px rgba(29,79,145,.10);display:flex;flex-direction:column;padding:5px}
+.clinic-gallery figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;object-position:center;background:#e6edf6;border-radius:13px}
+.clinic-gallery figcaption{padding:15px 14px 16px;background:#f0f5fc;color:#17375e;border-top:2px solid #c4d5eb;margin-top:5px;border-radius:0 0 13px 13px;min-height:82px}
+.clinic-gallery figcaption b{letter-spacing:.01em}
+.gallery-controls button{border:1.5px solid #1d4f91;background:#edf4fd;color:#17375e;box-shadow:0 5px 16px rgba(21,80,140,.16)}
+.gallery-controls button:hover{background:#173f72;color:#fff}
 .clinic-gallery figcaption b{display:block;font:600 1.08rem var(--serif)}
 .clinic-gallery figcaption small{display:block;margin-top:5px;color:var(--mu);font-size:.82rem;line-height:1.45}
 @media(max-width:600px){.clinic-gallery{gap:14px}.clinic-gallery figure{flex-basis:88vw}.clinic-gallery figure img{max-height:360px}.gallery-controls button{width:40px;height:40px}}
@@ -200,14 +203,14 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <div class="head"><span class="tag">Clinic tour</span><h2>Inside Preethi Care Center</h2><p>Real photographs of our building and facilities in Chromepet.</p></div>
 <div class="gallery-controls" aria-label="Gallery navigation"><button type="button" class="gallery-prev" aria-label="Previous photos">‹</button><button type="button" class="gallery-next" aria-label="Next photos">›</button></div>
 <div class="clinic-gallery">
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00529.JPG_10000.jpg" alt="Preethi Care front desk" loading="lazy"><figcaption><b>Front Desk</b><small>Patient reception and assistance</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746262/BST00565.JPG.jpg" alt="Preethi Care X-ray room" loading="lazy"><figcaption><b>X-Ray Room</b><small>In-clinic imaging facility</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00548.JPG_10000.jpg" alt="Preethi Care waiting area" loading="lazy"><figcaption><b>Waiting Area</b><small>Comfortable patient waiting space</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746266/BST00598.JPG.jpg" alt="Preethi Care foot reflexology room" loading="lazy"><figcaption><b>Foot Reflexology Room</b><small>Dedicated foot-care space</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746262/BST00613.JPG.jpg" alt="Preethi Care consultation room" loading="lazy"><figcaption><b>Consultation Room</b><small>Private doctor consultations</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747121/BST00604.JPG_10000.jpg" alt="Preethi Care physiotherapy room one" loading="lazy"><figcaption><b>Physiotherapy Room – 1</b><small>Physiotherapy and rehabilitation</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746264/BST00612.JPG.jpg" alt="Preethi Care physiotherapy room two" loading="lazy"><figcaption><b>Physiotherapy Room – 2</b><small>Dedicated treatment space</small></figcaption></figure>
-<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746261/BST00578.JPG.jpg" alt="Preethi Care lift and bathroom" loading="lazy"><figcaption><b>Lift cum Bathroom</b><small>Patient access and facility area</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00529.JPG_10000.jpg" alt="Preethi Care front desk" loading="lazy"><figcaption><b>Front Desk</b><small>Patient reception and registration</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746262/BST00565.JPG.jpg" alt="Preethi Care X-ray room" loading="lazy"><figcaption><b>X-Ray Room</b><small>In-house diagnostic imaging facility</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00548.JPG_10000.jpg" alt="Preethi Care waiting area" loading="lazy"><figcaption><b>Waiting Area</b><small>Air-conditioned patient waiting area</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746266/BST00598.JPG.jpg" alt="Preethi Care foot reflexology room" loading="lazy"><figcaption><b>Foot Reflexology Room</b><small>Dedicated foot reflexology and diabetic foot-care facility</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746262/BST00613.JPG.jpg" alt="Preethi Care consultation room" loading="lazy"><figcaption><b>Consultation Room</b><small>Private medical consultation facility</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747121/BST00604.JPG_10000.jpg" alt="Preethi Care physiotherapy room one" loading="lazy"><figcaption><b>Physiotherapy Room – 1</b><small>Physiotherapy and rehabilitation facility</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746264/BST00612.JPG.jpg" alt="Preethi Care physiotherapy room two" loading="lazy"><figcaption><b>Physiotherapy Room – 2</b><small>Additional physiotherapy and treatment facility</small></figcaption></figure>
+<figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746261/BST00578.JPG.jpg" alt="Preethi Care lift and bathroom" loading="lazy"><figcaption><b>Lift cum Bathroom</b><small>Accessibility and patient convenience facility</small></figcaption></figure>
 </div></div></section>
 
 <section id="reviews" class="sec"><div class="w">
