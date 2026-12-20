@@ -95,16 +95,17 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 @media(max-width:600px){.cb .btn span{display:none}.cb .btn{padding:15px}.cp{left:12px;width:calc(100vw - 24px)}.dc{padding:26px}.dh{flex-direction:column;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}html{scroll-behavior:auto}}
 
-/* Actual clinic photo gallery */
-.clinic-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-.clinic-gallery figure{margin:0;min-width:0;aspect-ratio:4/3;border:1px solid var(--ln);border-radius:22px;overflow:hidden;position:relative;background:var(--card);box-shadow:0 18px 42px -28px rgba(21,80,184,.48)}
-.clinic-gallery img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
-.clinic-gallery figure:hover img{transform:scale(1.045)}
-.clinic-gallery figcaption{position:absolute;inset:auto 0 0;padding:48px 20px 18px;color:#fff;background:linear-gradient(transparent,rgba(14,58,140,.88))}
-.clinic-gallery figcaption b{display:block;font:600 1.1rem var(--serif)}
-.clinic-gallery figcaption small{display:block;margin-top:4px;opacity:.9;font-size:.78rem}
-@media(max-width:960px){.clinic-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.clinic-gallery{grid-template-columns:1fr;gap:18px}.clinic-gallery figure{aspect-ratio:4/3}}
+/* Clinic gallery: horizontal, full-image carousel with original proportions */
+.gallery-controls{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 16px}
+.gallery-controls button{width:44px;height:44px;border:1px solid var(--ln);border-radius:50%;background:var(--card);color:var(--tx);font-size:22px;cursor:pointer;box-shadow:0 5px 18px rgba(20,50,90,.08)}
+.gallery-controls button:hover{background:var(--ink);color:#fff}
+.clinic-gallery{display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 22px;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+.clinic-gallery figure{flex:0 0 min( min(78vw, 440px), 440px);margin:0;min-width:0;scroll-snap-align:start;border:1px solid var(--ln);border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 12px 32px -22px rgba(21,80,184,.45);display:flex;flex-direction:column}
+.clinic-gallery figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;object-position:center;background:#f7f8fa}
+.clinic-gallery figcaption{padding:15px 18px 17px;background:var(--card);color:var(--tx);border-top:1px solid var(--ln);min-height:78px}
+.clinic-gallery figcaption b{display:block;font:600 1.08rem var(--serif)}
+.clinic-gallery figcaption small{display:block;margin-top:5px;color:var(--mu);font-size:.82rem;line-height:1.45}
+@media(max-width:600px){.clinic-gallery{gap:14px}.clinic-gallery figure{flex-basis:88vw}.clinic-gallery figure img{max-height:360px}.gallery-controls button{width:40px;height:40px}}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -127,7 +128,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <div id="intro"><div><h1>Preethi Ortho &amp; Diabetes Care</h1><small>CHROMEPET · TAMBARAM</small></div></div>
 
 <div class="fl">
-<a class="btn b3" href="https://wa.me/919840000000?text=Hello,%20I%20would%20like%20to%20book%20an%20appointment%20at%20Preethi%20Ortho%20and%20Diabetes%20Care." target="_blank" rel="noopener" aria-label="WhatsApp booking"><svg class="i"><use href="#wa"/></svg><span>WhatsApp booking</span></a>
+<a class="btn b3" href="https://wa.me/919940334700?text=Hello,%20I%20would%20like%20to%20book%20an%20appointment%20at%20Preethi%20Ortho%20and%20Diabetes%20Care." target="_blank" rel="noopener" aria-label="WhatsApp booking"><svg class="i"><use href="#wa"/></svg><span>WhatsApp booking</span></a>
 <button class="btn b1" onclick="openModal()" aria-label="Book visit"><svg class="i"><use href="#cal"/></svg><span>Book visit</span></button>
 </div>
 
@@ -142,7 +143,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <nav><div class="w">
 <a href="#" class="logo"><span class="mk">P</span><span><b>Preethi</b><small>ORTHO &amp; DIABETES CARE</small></span></a>
 <div class="links"><a href="#services">Services</a><a href="#about">About</a><a href="#doctors">Doctors</a><a href="#gallery">Gallery</a><a href="#reviews">Reviews</a><a href="#location">Location</a>
-<a class="tel" href="tel:+914400000000"><svg class="i"><use href="#phone"/></svg><span>+91 44-0000-0000</span></a><button class="lang" id="lg" type="button" aria-label="Change language">தமிழ்</button></div>
+<a class="tel" href="tel:+919940334700"><svg class="i"><use href="#phone"/></svg><span>+91 99403 34700</span></a><button class="lang" id="lg" type="button" aria-label="Change language">தமிழ்</button></div>
 </div></nav>
 
 <header class="hero"><div class="w">
@@ -197,6 +198,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 
 <section id="gallery" class="sec alt"><div class="w">
 <div class="head"><span class="tag">Clinic tour</span><h2>Inside Preethi Care Center</h2><p>Real photographs of our building and facilities in Chromepet.</p></div>
+<div class="gallery-controls" aria-label="Gallery navigation"><button type="button" class="gallery-prev" aria-label="Previous photos">‹</button><button type="button" class="gallery-next" aria-label="Next photos">›</button></div>
 <div class="clinic-gallery">
 <figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00529.JPG_10000.jpg" alt="Preethi Care front desk" loading="lazy"><figcaption><b>Front Desk</b><small>Patient reception and assistance</small></figcaption></figure>
 <figure><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797746262/BST00565.JPG.jpg" alt="Preethi Care X-ray room" loading="lazy"><figcaption><b>X-Ray Room</b><small>In-clinic imaging facility</small></figcaption></figure>
@@ -337,5 +339,9 @@ function openChat(o){$('cp').style.display=o?'flex':'none';$('cbtn').setAttribut
 $('cbtn').onclick=function(){openChat($('cp').style.display!=='flex')};$('cx').onclick=function(){openChat(false)};
 $('cf').onsubmit=function(e){e.preventDefault();var v=$('ci').value;$('ci').value='';send(v)};
 try{if(localStorage.getItem('lang')==='ta')setLang('ta')}catch(e){}
+</script>
+
+<script>
+(()=>{const track=document.querySelector('.clinic-gallery');if(!track)return;const prev=document.querySelector('.gallery-prev');const next=document.querySelector('.gallery-next');const step=()=>{const card=track.querySelector('figure');return card?card.getBoundingClientRect().width+22:360};prev?.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));next?.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));})();
 </script>
 </body></html>
