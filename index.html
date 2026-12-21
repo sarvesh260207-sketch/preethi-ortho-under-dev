@@ -179,6 +179,13 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 #doctors .dc>.btn:hover{background:linear-gradient(100deg,#123f82,#1d5bb2 65%,#2d77c5);box-shadow:0 16px 28px -14px rgba(24,83,164,.8)}
 @media(max-width:700px){#doctors{padding-top:78px;padding-bottom:86px}#doctors .head{margin-bottom:30px}#doctors .docs{grid-template-columns:1fr;gap:20px}#doctors .dc{padding:24px 20px;border-radius:24px;gap:19px}#doctors .dh{gap:14px}#doctors .av{width:70px;height:70px;border-radius:21px;font-size:1.65rem}#doctors .dh em{font-size:.79rem}#doctors .dl>div{padding:12px 11px}#doctors .dl li{font-size:.75rem;padding:6px 8px}}
 
+
+/* Real doctor portraits */
+#doctors .av.doctor-photo{position:relative;overflow:hidden;padding:0;border-radius:25px;background:#eaf2fc;isolation:isolate;flex:none}
+#doctors .doctor-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;border-radius:inherit}
+#doctors .doctor-photo-pradeep img{width:100%;height:100%;object-fit:cover;object-position:center 34%;transform:scale(1.2) translateY(-2.5%);transform-origin:center 38%}
+@media(max-width:700px){#doctors .av.doctor-photo{width:70px;height:70px;border-radius:21px}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -270,12 +277,12 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <section id="doctors" class="sec"><div class="w">
 <div class="head"><span class="tag">Our doctors</span><h2>Meet your specialists</h2><p>Clinic hours: 5:00 PM to 10:00 PM. Sundays are appointment-only.</p></div>
 <div class="docs">
-<article class="dc"><div class="dh"><div class="av" aria-hidden="true">MM</div><div><h3>Dr. Mithun Manohar</h3><em>Senior Consultant Orthopaedic &amp; Robotic Joint Replacement Surgeon</em></div></div>
+<article class="dc"><div class="dh"><div class="av doctor-photo doctor-photo-mithun"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797870499/images.jpg" alt="Dr. Mithun Manohar" loading="lazy"></div><div><h3>Dr. Mithun Manohar</h3><em>Senior Consultant Orthopaedic &amp; Robotic Joint Replacement Surgeon</em></div></div>
 <div class="dl"><div><svg class="i"><use href="#bone"/></svg><p style="margin:0"><b>Specialisation</b><ul><li>Robotic Knee Replacement</li><li>Hip &amp; Knee Replacement</li><li>Arthritis &amp; Joint Pain</li><li>Fracture &amp; Trauma Care</li><li>Neck &amp; Back Pain</li><li>Bone &amp; Joint Disorders</li><li>Osteoporosis Management</li></ul></p></div>
 <div><svg class="i"><use href="#clock"/></svg><p style="margin:0"><b>Timings</b><span>5:00 PM to 10:00 PM</span></p></div>
 <div><svg class="i"><use href="#pin"/></svg><p style="margin:0"><b>Clinic</b><span>Preethi Ortho and Diabetes Care, Chromepet</span></p></div></div>
 <button class="btn b1" onclick="openModalService('Orthopaedics')">Book with Dr. Mithun</button></article>
-<article class="dc"><div class="dh"><div class="av" aria-hidden="true">PS</div><div><h3>Dr. Pradeep Selvaraj</h3><em>Senior Consultant Diabetologist &amp; Physician</em></div></div>
+<article class="dc"><div class="dh"><div class="av doctor-photo doctor-photo-pradeep"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797870741/f28f7941-0bc7-464f-85da-2bc4af3a1f03.png" alt="Dr. Pradeep Selvaraj" loading="lazy"></div><div><h3>Dr. Pradeep Selvaraj</h3><em>Senior Consultant Diabetologist &amp; Physician</em></div></div>
 <div class="dl"><div><svg class="i"><use href="#hp"/></svg><p style="margin:0"><b>Specialisation</b><ul><li>Diabetes Management</li><li>Advanced Diabetic Foot Care</li><li>Continuous Glucose Monitoring (CGM)</li><li>Thyroid Disorders</li><li>Hypertension &amp; Cholesterol</li><li>Fever &amp; General Illness</li><li>Preventive Health &amp; Lifestyle Management</li></ul></p></div>
 <div><svg class="i"><use href="#clock"/></svg><p style="margin:0"><b>Timings</b><span>5:00 PM to 10:00 PM</span></p></div>
 <div><svg class="i"><use href="#pin"/></svg><p style="margin:0"><b>Clinic</b><span>Preethi Ortho and Diabetes Care, Chromepet</span></p></div></div>
