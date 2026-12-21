@@ -31,7 +31,7 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
 const SUPABASE_URL='https://zplzwbhmjqaffqeruzzf.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-NhrVTfo4NRUDCXNVIygQA_hZtUD6-P';
 const ADMIN_EMAIL='preethiod2026@gmail.com';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);let rows=[];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);let rows=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateOnly=v=>String(v||'').slice(0,10),todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function showApp(on){$('loginView').classList.toggle('hidden',on);$('appView').classList.toggle('hidden',!on)}
