@@ -60,7 +60,7 @@ function doPost(e) {
       throw new Error("Please enter a valid patient email address.");
     }
 
-    validateAppointmentDate(appointment.date);
+    validateAppointmentDate(appointment.date);\n    validateAppointmentTime(appointment.time);
     enforceRateLimit(appointment.email, appointment.phone);
 
     // Save the request when this Apps Script is linked to a spreadsheet.
@@ -197,6 +197,12 @@ function validateAppointmentDate(value) {
   var p=value.split("-").map(Number), d=new Date(p[0],p[1]-1,p[2]);
   if(d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]) throw new Error("Invalid appointment date.");
   var today=new Date(); today.setHours(0,0,0,0); if(d<today) throw new Error("Past dates cannot be booked.");
+  if(d.getDay()!==0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
+}
+function validateAppointmentTime(value) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error("Invalid appointment time.");
+  var parts=value.split(":").map(Number), minutes=parts[0]*60+parts[1];
+  if(minutes<16*60||minutes>=21*60) throw new Error("Appointments are available between 4:00 PM and 9:00 PM.");
 }
 function enforceRateLimit(email, phone) {
   var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
