@@ -149,6 +149,36 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 @media(max-width:960px){.about-shell{grid-template-columns:1fr;gap:54px}.about-copy{max-width:760px}.about-visual{max-width:650px;width:100%;margin:0 auto}.about-image-frame .fig{aspect-ratio:1.35/1}}
 @media(max-width:600px){.about-premium{padding:78px 0 86px}.about-shell{gap:38px}.about-copy h2{font-size:clamp(2.45rem,11vw,3.3rem)}.about-intro{font-size:1.02rem}.about-body{font-size:.9rem;line-height:1.8}.about-points{gap:9px}.about-points>div{padding:12px 10px;gap:9px}.about-point-icon{width:32px;height:32px;border-radius:10px}.about-points b{font-size:.77rem}.about-points small{font-size:.67rem}.about-visual{padding:8px 4px 12px}.about-image-frame{padding:8px;border-radius:25px}.about-image-frame .fig{border-radius:19px;aspect-ratio:1.12/1}.about-image-stamp{left:-5px;top:18px;padding:10px 13px}.about-rating{margin:10px 0 0;padding:16px 17px;gap:12px}.about-rating-score{min-width:76px}.about-rating-score b{font-size:2rem}.about-rating-quote{font-size:.7rem}.about-rating-mark{display:none}}
 
+
+/* Specialist profiles — premium clinic identity */
+#doctors{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 5% 10%,rgba(102,166,255,.17),transparent 32%),radial-gradient(ellipse at 96% 88%,rgba(38,100,190,.12),transparent 34%),linear-gradient(145deg,#f7faff 0%,#edf4ff 52%,#f9fbff 100%);padding-top:108px;padding-bottom:118px}
+#doctors:before{content:"";position:absolute;z-index:-1;width:620px;height:620px;right:-280px;top:-310px;border:1px solid rgba(41,103,190,.12);border-radius:50%;box-shadow:0 0 0 38px rgba(255,255,255,.2),0 0 0 82px rgba(41,103,190,.035)}
+#doctors .head{max-width:760px;margin:0 auto 48px;text-align:center}
+#doctors .head .tag{display:inline-flex;align-items:center;gap:10px;color:#2868bc;font-size:.72rem;font-weight:800;letter-spacing:.2em}
+#doctors .head .tag:before,#doctors .head .tag:after{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,#70a9e8)}
+#doctors .head .tag:after{transform:rotate(180deg)}
+#doctors .head h2{font-size:clamp(2.5rem,5vw,3.8rem);letter-spacing:-.05em;color:#102d59;margin:15px 0 12px}
+#doctors .head p{color:#7185a1;font-size:.98rem}
+#doctors .docs{gap:28px;align-items:stretch}
+#doctors .dc{position:relative;overflow:hidden;isolation:isolate;padding:34px 34px 30px;border:1px solid rgba(165,190,224,.5);border-radius:30px;background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(247,250,255,.92));box-shadow:0 24px 60px -38px rgba(19,69,139,.38);gap:23px;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+#doctors .dc:before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#174f9e,#3989dc 55%,#a9d6ff)}
+#doctors .dc:after{content:"";position:absolute;z-index:-1;width:220px;height:220px;right:-115px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgba(99,166,241,.15),transparent 68%)}
+#doctors .dc:hover{transform:translateY(-7px);border-color:#a7c7ed;box-shadow:0 32px 70px -34px rgba(19,69,139,.42)}
+#doctors .dh{gap:18px;align-items:center;min-height:94px}
+#doctors .av{width:88px;height:88px;border-radius:27px;background:linear-gradient(145deg,#438fe0 0%,#1d5bb2 55%,#123e83 100%);box-shadow:0 12px 25px rgba(29,91,178,.24),inset 0 1px 0 rgba(255,255,255,.38);font-size:2rem;position:relative}
+#doctors .dh h3{font-size:clamp(1.35rem,2.2vw,1.75rem);line-height:1.15;letter-spacing:-.025em;color:#102d59;margin:0 0 7px}
+#doctors .dh em{display:block;color:#3677c5;font-size:.88rem;line-height:1.55;font-weight:650}
+#doctors .dl{gap:17px}
+#doctors .dl>div{align-items:flex-start;gap:13px;padding:14px 15px;border-radius:17px;background:linear-gradient(110deg,rgba(236,244,255,.88),rgba(255,255,255,.8));border:1px solid rgba(177,202,235,.35)}
+#doctors .dl .i{color:#3479c9;flex:none;width:19px;height:19px;margin-top:2px}
+#doctors .dl b{color:#47709f;font-size:.72rem;letter-spacing:.11em;text-transform:uppercase;margin:0 0 4px}
+#doctors .dl ul{list-style:none;padding:0;margin:9px 0 0;display:flex;flex-wrap:wrap;gap:7px}
+#doctors .dl li{font-size:.8rem;line-height:1.35;color:#345477;background:#fff;border:1px solid #e0eaf7;border-radius:999px;padding:7px 10px}
+#doctors .dl span{font-size:.9rem;line-height:1.6;color:#29476e}
+#doctors .dc>.btn{width:100%;min-height:53px;border-radius:15px;background:linear-gradient(100deg,#174f9e,#286ec5 65%,#3988d7);box-shadow:0 12px 24px -14px rgba(24,83,164,.75);font-weight:700;letter-spacing:.01em}
+#doctors .dc>.btn:hover{background:linear-gradient(100deg,#123f82,#1d5bb2 65%,#2d77c5);box-shadow:0 16px 28px -14px rgba(24,83,164,.8)}
+@media(max-width:700px){#doctors{padding-top:78px;padding-bottom:86px}#doctors .head{margin-bottom:30px}#doctors .docs{grid-template-columns:1fr;gap:20px}#doctors .dc{padding:24px 20px;border-radius:24px;gap:19px}#doctors .dh{gap:14px}#doctors .av{width:70px;height:70px;border-radius:21px;font-size:1.65rem}#doctors .dh em{font-size:.79rem}#doctors .dl>div{padding:12px 11px}#doctors .dl li{font-size:.75rem;padding:6px 8px}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
