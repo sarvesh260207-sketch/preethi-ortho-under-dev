@@ -207,7 +207,7 @@ function validateAppointmentDate(value) {
 function validateAppointmentTime(value) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error("Invalid appointment time.");
   var parts=value.split(":").map(Number), minutes=parts[0]*60+parts[1];
-  if(minutes<16*60||minutes>=21*60) throw new Error("Appointments are available between 4:00 PM and 9:00 PM.");
+  if(minutes<17*60||minutes>=22*60) throw new Error("Appointments are available between 5:00 PM and 10:00 PM.");
 }
 function enforceRateLimit(email, phone) {
   var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
