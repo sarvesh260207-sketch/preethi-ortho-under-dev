@@ -361,7 +361,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <form id="af" onsubmit="handleBooking(event)">
 <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="bookingWebsite">Leave empty</label><input id="bookingWebsite" name="website" tabindex="-1" autocomplete="off"></div>
 <div><label for="pn">Full name</label><input id="pn" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name"></div>
-<div><label for="pe">Email address</label><input id="pe" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="Your email address"></div>
+<div><label for="pe">Email address</label><input id="pe" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" title="Enter a valid email address, for example name@example.com." placeholder="Your email address"></div>
 <div class="fr"><div><label for="pp">Phone number</label><input id="pp" name="phone" type="tel" required inputmode="tel" pattern="(?:\+91[ -]?)?[6-9][0-9]{9}" maxlength="14" autocomplete="tel" placeholder="10-digit Indian mobile number" title="Enter a valid 10-digit Indian mobile number, optionally with +91."></div>
 <div><label for="ss">Service</label><select id="ss" required><option value="Orthopaedics">Orthopaedics</option><option value="General Check-ups">General check-ups</option><option value="Diabetes care">Diabetes care</option><option value="X-ray and radiology services">X-ray and radiology</option><option value="Pharmacy services">Pharmacy</option></select></div></div>
 <div class="fr"><div><label for="ad">Appointment date</label><input id="ad" name="appointment_date" type="date" required></div>
@@ -410,6 +410,8 @@ e.preventDefault();
 var form=$('af'),submit=form.querySelector('button[type="submit"]'),n=$('pn').value.trim(),email=$('pe').value.trim(),p=$('pp').value.trim();
 var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value,time:$('at').value,notes:$('nt').value.trim(),website:$('bookingWebsite').value||''};
 if(!form.reportValidity())return;
+var emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+if(!emailPattern.test(email)||email.length>254||email.split('@')[0].length>64||/\.\./.test(email)||/^(test|fake|noemail|none|null|example)([+._-]|@)/i.test(email)){ $('pe').setCustomValidity('Please enter a valid email address.');$('pe').reportValidity();$('pe').setCustomValidity('');$('pe').focus();return; }
 var chosen=new Date(payload.date+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);if(!payload.date||Number.isNaN(chosen.getTime())||chosen<today||chosen.getDay()!==0||!/^([1][7-9]:|2[01]:)/.test(payload.time)){$('ad').value='';$('ad').focus();return;}if(!/^(?:\+91[ -]?)?[6-9][0-9]{9}$/.test(payload.phone.replace(/[()]/g,''))){alert('Please enter a valid 10-digit Indian mobile number, optionally with +91.');return;}
 if(payload.website)return;
 submit.disabled=true;submit.textContent=L==='ta'?'அனுப்புகிறது…':'Submitting…';
