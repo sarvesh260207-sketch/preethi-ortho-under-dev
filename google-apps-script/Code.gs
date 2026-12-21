@@ -57,7 +57,7 @@ function doPost(e) {
     }
 
     if (!isValidEmail(appointment.email) || !/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(appointment.phone) || appointment.name.length < 2 || appointment.notes.length > 1000) {
-      throw new Error("Please enter a valid patient email address.");
+      throw new Error("Please check the patient name, email, phone number and notes.");
     }
 
     validateAppointmentDate(appointment.date);
