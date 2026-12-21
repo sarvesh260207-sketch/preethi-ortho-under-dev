@@ -114,6 +114,41 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 .rv{background:linear-gradient(145deg,#ffffff 0%,#f2f7ff 58%,#eaf3ff 100%);border:1px solid #d7e6fa;box-shadow:0 12px 30px rgba(28,78,145,.07)}
 .who{border-top-color:#d9e7f7}
 .who .mk{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:42px;height:42px;min-width:42px;max-width:42px;border-radius:50%;padding:0;background:linear-gradient(145deg,#dcecff 0%,#fafdff 100%);border:1px solid #c8ddf5;color:#174a91;font-size:1rem;font-weight:700;line-height:1;text-align:center;flex:0 0 42px}
+
+/* Premium editorial treatment for the clinic About section */
+.about-premium{position:relative;isolation:isolate;overflow:hidden;padding:116px 0 122px;background:radial-gradient(ellipse at 8% 12%,rgba(112,177,255,.22),transparent 34%),radial-gradient(ellipse at 92% 82%,rgba(37,99,235,.13),transparent 32%),linear-gradient(135deg,#f4f8ff 0%,#eaf3ff 48%,#f8fbff 100%)}
+.about-premium:before,.about-premium:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(37,99,235,.12);border-radius:50%;pointer-events:none}
+.about-premium:before{width:560px;height:560px;right:-190px;top:-270px;box-shadow:0 0 0 34px rgba(255,255,255,.16),0 0 0 70px rgba(37,99,235,.035)}
+.about-premium:after{width:380px;height:380px;left:-220px;bottom:-230px;box-shadow:0 0 0 28px rgba(255,255,255,.22)}
+.about-shell{display:grid;grid-template-columns:1.03fr .97fr;gap:76px;align-items:center;position:relative}
+.about-copy{position:relative;z-index:2}
+.about-kicker{display:flex;align-items:center;gap:12px;color:#2461b9;font-size:.73rem;font-weight:800;letter-spacing:.19em;margin-bottom:22px}
+.about-kicker-line{height:2px;width:34px;background:linear-gradient(90deg,#1e5ab7,#78b6ff);border-radius:9px}
+.about-copy h2{font-size:clamp(2.65rem,5vw,4.45rem);letter-spacing:-.055em;line-height:1.03;color:#102b59;margin:0 0 22px}
+.about-copy h2 em{font-style:normal;background:linear-gradient(100deg,#1d55a9 5%,#3989df 52%,#68b5e8 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.about-intro{font-size:1.13rem;line-height:1.8;color:#355477;font-weight:600;max-width:590px;margin:0}
+.about-rule{height:1px;width:100%;max-width:520px;margin:25px 0;background:linear-gradient(90deg,rgba(44,105,190,.34),rgba(44,105,190,0))}
+.about-body{font-size:.96rem;line-height:1.9;color:#5b6f8e;max-width:610px;margin:0 0 13px}
+.about-points{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:30px}
+.about-points>div{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid rgba(151,181,222,.38);border-radius:17px;background:rgba(255,255,255,.68);box-shadow:0 8px 24px rgba(37,83,145,.045);backdrop-filter:blur(8px);transition:transform .25s,border-color .25s,box-shadow .25s}
+.about-points>div:hover{transform:translateY(-4px);border-color:#9fc4f4;box-shadow:0 15px 30px rgba(37,83,145,.1)}
+.about-point-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:13px;background:linear-gradient(145deg,#e4f0ff,#f8fbff);color:#2868bf;font-size:1.2rem}
+.about-points b,.about-points small{display:block}.about-points b{font-size:.85rem;color:#173763}.about-points small{font-size:.73rem;color:#7185a1;margin-top:2px}
+.about-visual{position:relative;padding:12px 14px 22px 8px;min-width:0}
+.about-image-frame{position:relative;padding:13px;border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(218,235,255,.7));border:1px solid rgba(255,255,255,.9);box-shadow:0 32px 70px -34px rgba(23,73,145,.42);transform:rotate(1.2deg)}
+.about-image-frame .fig{aspect-ratio:1.08/1;border-radius:25px;box-shadow:none}
+.about-image-frame .fig img{object-fit:cover}
+.about-image-frame .fig span{font-size:.88rem;padding:60px 25px 22px;background:linear-gradient(transparent,rgba(7,35,78,.88))}
+.about-image-stamp{position:absolute;top:31px;left:-24px;display:flex;flex-direction:column;gap:2px;padding:13px 18px;border-radius:14px;background:#fff;color:#1d4f91;box-shadow:0 12px 30px rgba(18,57,112,.16);transform:rotate(-3deg)}
+.about-image-stamp small{font-size:.57rem;letter-spacing:.16em;font-weight:800;color:#7290b8}.about-image-stamp b{font:700 1.05rem var(--serif)}.about-image-stamp span{position:absolute;right:10px;top:10px;color:#4c91dc}
+.about-rating{position:relative;z-index:2;display:flex;align-items:center;gap:18px;margin:-2px 22px 0 -20px;padding:20px 24px;border-radius:20px;color:#fff;background:linear-gradient(115deg,#164b9c,#2268c5 65%,#3984d5);box-shadow:0 20px 42px -22px rgba(18,70,146,.6);border:1px solid rgba(255,255,255,.28)}
+.about-rating-score{display:flex;flex-direction:column;min-width:92px}.about-rating-score b{font:700 2.45rem/.95 var(--serif);letter-spacing:-.04em}.about-rating-score span{color:#ffd879;font-size:.8rem;letter-spacing:.08em;margin-top:6px}.about-rating-score small{font-size:.68rem;color:#d9eaff;margin-top:3px}
+.about-rating-quote{font-size:.78rem;line-height:1.65;color:#edf5ff;font-style:italic;max-width:270px}
+.about-rating-mark{font:700 3.6rem/.6 var(--serif);color:rgba(255,255,255,.24);margin-left:auto}
+.about-orbit{position:absolute;border-radius:50%;pointer-events:none}.orbit-one{width:82px;height:82px;right:-10px;top:-16px;border:1px solid rgba(40,111,204,.2);box-shadow:0 0 0 12px rgba(255,255,255,.18)}.orbit-two{width:18px;height:18px;left:-24px;bottom:86px;background:linear-gradient(145deg,#8dc5fa,#fff);box-shadow:0 0 0 9px rgba(83,150,225,.1)}
+@media(max-width:960px){.about-shell{grid-template-columns:1fr;gap:54px}.about-copy{max-width:760px}.about-visual{max-width:650px;width:100%;margin:0 auto}.about-image-frame .fig{aspect-ratio:1.35/1}}
+@media(max-width:600px){.about-premium{padding:78px 0 86px}.about-shell{gap:38px}.about-copy h2{font-size:clamp(2.45rem,11vw,3.3rem)}.about-intro{font-size:1.02rem}.about-body{font-size:.9rem;line-height:1.8}.about-points{gap:9px}.about-points>div{padding:12px 10px;gap:9px}.about-point-icon{width:32px;height:32px;border-radius:10px}.about-points b{font-size:.77rem}.about-points small{font-size:.67rem}.about-visual{padding:8px 4px 12px}.about-image-frame{padding:8px;border-radius:25px}.about-image-frame .fig{border-radius:19px;aspect-ratio:1.12/1}.about-image-stamp{left:-5px;top:18px;padding:10px 13px}.about-rating{margin:10px 0 0;padding:16px 17px;gap:12px}.about-rating-score{min-width:76px}.about-rating-score b{font-size:2rem}.about-rating-quote{font-size:.7rem}.about-rating-mark{display:none}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -180,15 +215,25 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <div class="svc"><div><div class="ic"><svg class="i"><use href="#hp"/></svg></div><h3>Our Physiotherapy Facilities</h3><ul class="svc-list"><li>Interferential Therapy (IFT)</li><li>TENS Therapy</li><li>Dual-Frequency Ultrasound Therapy</li><li>Electrical Muscle Stimulation</li><li>Paraffin Wax Therapy</li><li>Hydrocollator (Moist Heat Therapy)</li></ul></div><button onclick="openModalService('Physiotherapy')">Enquire about physiotherapy <svg class="i"><use href="#arr"/></svg></button></div>
 </div></div></section>
 
-<section id="about" class="sec alt"><div class="w two">
-<div>
-<span class="tag">About the clinic</span><h2>Clear answers, calm care</h2>
-<p style="margin-top:18px;font-size:1.05rem">Preethi Ortho and Diabetes Care is a modern multispeciality clinic in Chromepet, Chennai, offering expert orthopaedic, diabetes and general medical care. Our clinic is equipped with digital X-ray, ECG, laboratory services, advanced diabetic foot screening and an in-house pharmacy. We provide comprehensive physiotherapy services with modern equipment, including IFT, TENS, ultrasound therapy, muscle stimulation, wax therapy and rehabilitation facilities. We focus on pain management, preventive healthcare, early diagnosis and personalized treatment. Our aim is to provide quality, affordable and compassionate healthcare for all age groups under one roof.</p>
-<div class="chk"><div><svg class="i"><use href="#ck"/></svg>Experienced specialists</div><div><svg class="i"><use href="#ck"/></svg>Detailed explanations</div><div><svg class="i"><use href="#ck"/></svg>In-house diagnostics</div><div><svg class="i"><use href="#ck"/></svg>Open daily · 5:00 PM–10:00 PM (Sundays by appointment only)</div></div>
+<section id="about" class="sec about-premium"><div class="w about-shell">
+<div class="about-copy">
+<div class="about-kicker"><span class="about-kicker-line"></span> A BETTER WAY TO FEEL BETTER</div>
+<h2>Thoughtful care.<br><em>All under one roof.</em></h2>
+<p class="about-intro">A modern multispeciality clinic in Chromepet, bringing expert orthopaedic, diabetes and general medical care together in one welcoming space.</p>
+<div class="about-rule"></div>
+<p class="about-body">Preethi Ortho and Diabetes Care is equipped with digital X-ray, ECG, laboratory services, advanced diabetic foot screening and an in-house pharmacy. We also provide comprehensive physiotherapy with modern equipment, including IFT, TENS, ultrasound therapy, muscle stimulation, wax therapy and rehabilitation facilities.</p>
+<p class="about-body">Our focus is pain management, preventive healthcare, early diagnosis and personalized treatment. Our aim is to make quality, affordable and compassionate healthcare accessible to all age groups.</p>
+<div class="about-points">
+<div><span class="about-point-icon">✳</span><span><b>Expert-led care</b><small>Experienced specialists</small></span></div>
+<div><span class="about-point-icon">＋</span><span><b>Modern diagnostics</b><small>In-house facilities</small></span></div>
+<div><span class="about-point-icon">♡</span><span><b>Care that listens</b><small>Clear, personal guidance</small></span></div>
+<div><span class="about-point-icon">◷</span><span><b>5 PM – 10 PM</b><small>Sunday appointments only</small></span></div>
 </div>
-<div>
-<div class="fig"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00548.JPG_10000.jpg" alt="Air-conditioned waiting lounge and reception" loading="lazy"><span>Air-conditioned waiting lounge and reception</span></div>
-<div class="rt"><div><b>5.0 / 5.0</b><p>Google rating</p></div><p style="max-width:20em;font-style:italic">“The service and communication with patients are exceptionally professional and comforting.”</p></div>
+</div>
+<div class="about-visual">
+<div class="about-image-frame"><div class="about-image-glow"></div><div class="fig"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00548.JPG_10000.jpg" alt="Air-conditioned waiting lounge and reception" loading="lazy"><span>Air-conditioned waiting lounge and reception</span></div><div class="about-image-stamp"><small>WELCOME TO</small><b>Preethi Care</b><span>✦</span></div></div>
+<div class="about-rating"><div class="about-rating-score"><b>5.0</b><span>★★★★★</span><small>Google rating</small></div><div class="about-rating-quote">“The service and communication with patients are exceptionally professional and comforting.”</div><div class="about-rating-mark">”</div></div>
+<div class="about-orbit orbit-one"></div><div class="about-orbit orbit-two"></div>
 </div>
 </div></section>
 
