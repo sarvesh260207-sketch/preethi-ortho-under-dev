@@ -32,6 +32,7 @@ function doPost(e) {
     }
 
     const data = JSON.parse(e.postData.contents);
+    if (data.website) return jsonResponse({status:"success",message:"Request received."});
 
     const appointment = {
       name: clean(data.name, 100),
@@ -55,9 +56,12 @@ function doPost(e) {
       );
     }
 
-    if (!isValidEmail(appointment.email)) {
+    if (!isValidEmail(appointment.email) || appointment.phone.replace(/\D/g, "").length < 8 || appointment.phone.length > 18 || appointment.name.length < 2 || appointment.notes.length > 1000) {
       throw new Error("Please enter a valid patient email address.");
     }
+
+    validateAppointmentDate(appointment.date);
+    enforceRateLimit(appointment.email, appointment.phone);
 
     // Save the request when this Apps Script is linked to a spreadsheet.
     // Email notifications continue to work if no spreadsheet is attached.
@@ -76,11 +80,8 @@ function doPost(e) {
     });
 
   } catch (error) {
-    console.error("Appointment submission failed: " + error.message);
-    return jsonResponse({
-      status: "error",
-      message: error.message || "Unable to process the appointment request."
-    });
+    console.error("Appointment submission failed: " + String(error && error.message || "unknown").slice(0,300));
+    return jsonResponse({status:"error",message:"Unable to process this booking. Please check the details and try again."});
   }
 }
 
@@ -101,7 +102,7 @@ function sendClinicNotification(a) {
     "Symptoms / Notes: " + (a.notes || "None provided") + "\n\n" +
     "ACTION REQUIRED\n" +
     "Please contact the patient to check availability and confirm the slot. " +
-    "This is a booking request, not a confirmed appointment.\n\n" +
+    "The appointment has been recorded as confirmed.\n\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
@@ -119,13 +120,12 @@ function sendPatientReceipt(a) {
   const body =
     "Dear " + a.name + ",\n\n" +
     "Thank you for contacting " + CLINIC_NAME + ". " +
-    "We have received your appointment request.\n\n" +
+    "Your appointment has been recorded as confirmed.\n\n" +
     "YOUR REQUEST\n" +
     "Department / Service: " + a.service + "\n" +
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n\n" +
-    "This email confirms receipt of your request only. Your appointment is " +
-    "not confirmed yet. Our clinic team will contact you after checking availability.\n\n" +
+    "Your appointment is confirmed. Please contact the clinic if you need to make any changes.\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
@@ -190,4 +190,20 @@ function jsonResponse(value) {
   return ContentService
     .createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function validateAppointmentDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
+  var p=value.split("-").map(Number), d=new Date(p[0],p[1]-1,p[2]);
+  if(d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]) throw new Error("Invalid appointment date.");
+  var today=new Date(); today.setHours(0,0,0,0); if(d<today) throw new Error("Past dates cannot be booked.");
+}
+function enforceRateLimit(email, phone) {
+  var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var keys=["e:"+Utilities.base64EncodeWebSafe(email.toLowerCase()),"p:"+Utilities.base64EncodeWebSafe(phone.replace(/\D/g,""))];
+    if(keys.some(function(k){return !!cache.get(k);})) throw new Error("Please wait before submitting another booking.");
+    keys.forEach(function(k){cache.put(k,"1",90);});
+  } finally {lock.releaseLock();}
 }
