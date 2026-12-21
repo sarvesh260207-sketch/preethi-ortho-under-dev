@@ -108,7 +108,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 .clinic-gallery figcaption b{display:block;font:600 1.1rem var(--serif);letter-spacing:.01em}
 .clinic-gallery figcaption small{display:block;margin-top:4px;opacity:.92;font-size:.78rem;line-height:1.4}
 @media(max-width:600px){.clinic-gallery{gap:14px}.clinic-gallery figure{flex-basis:88vw;aspect-ratio:4/3}.gallery-controls button{width:40px;height:40px}}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+\n.field-help{display:block;color:var(--mu);font-size:.76rem;margin-top:5px}\ninput:invalid:not(:placeholder-shown){border-color:#dc6b6b}\n</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -268,21 +268,21 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 
 <div id="bm" class="md" role="dialog" aria-modal="true" aria-label="Book your visit"><div class="mb">
 <button class="x" onclick="closeModal()" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-<span class="tag" style="margin:0">Book online</span><h3>Book your visit</h3><p>Choose a service and a time. The clinic desk will call to confirm.</p>
+<span class="tag" style="margin:0">Book online</span><h3>Book your visit</h3><p>Enter your details and choose a preferred date and consultation time. A confirmation email will be sent to your inbox.</p>
 <form id="af" onsubmit="handleBooking(event)">
 <div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="bookingWebsite">Leave empty</label><input id="bookingWebsite" name="website" tabindex="-1" autocomplete="off"></div>
 <div><label for="pn">Full name</label><input id="pn" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name"></div>
 <div><label for="pe">Email address</label><input id="pe" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="Your email address"></div>
-<div class="fr"><div><label for="pp">Phone number</label><input id="pp" name="phone" type="tel" required inputmode="numeric" pattern="[0-9+() -]{8,18}" maxlength="18" autocomplete="tel" placeholder="10-digit mobile number"></div>
-<div><label for="ss">Service</label><select id="ss"><option value="Orthopaedics">Orthopaedics</option><option value="General Check-ups">General check-ups</option><option value="Diabetes care">Diabetes care</option><option value="X-ray and radiology services">X-ray and radiology</option><option value="Pharmacy services">Pharmacy</option></select></div></div>
-<div class="fr"><div><label for="ad">Preferred date</label><input id="ad" type="date" required min="2026-12-21"></div>
-<div><label for="at">Preferred time</label><select id="at"><option>Evening (6 PM - 8 PM)</option><option>Night (8 PM - 10 PM)</option></select></div></div>
+<div class="fr"><div><label for="pp">Phone number</label><input id="pp" name="phone" type="tel" required inputmode="tel" pattern="(?:\\+91[ -]?)?[6-9][0-9]{9}" maxlength="14" autocomplete="tel" placeholder="10-digit Indian mobile number" title="Enter a valid 10-digit Indian mobile number, optionally with +91."></div>
+<div><label for="ss">Service</label><select id="ss" required><option value="Orthopaedics">Orthopaedics</option><option value="General Check-ups">General check-ups</option><option value="Diabetes care">Diabetes care</option><option value="X-ray and radiology services">X-ray and radiology</option><option value="Pharmacy services">Pharmacy</option></select></div></div>
+<div class="fr"><div><label for="ad">Preferred date</label><input id="ad" name="appointment_date" type="date" required><small class="field-help">Past dates are unavailable. Choose today or a future date.</small></div>
+<div><label for="at">Preferred time</label><select id="at" name="appointment_time" required><option value="18:00">6:00 PM</option><option value="18:30">6:30 PM</option><option value="19:00">7:00 PM</option><option value="19:30">7:30 PM</option><option value="20:00">8:00 PM</option><option value="20:30">8:30 PM</option><option value="21:00">9:00 PM</option><option value="21:30">9:30 PM</option></select></div></div>
 <div><label for="nt">Symptoms or reason for visit (optional)</label><textarea id="nt" rows="2" placeholder="Briefly describe your symptoms"></textarea></div>
 <button class="btn b1" style="width:100%" type="submit">Request appointment</button>
 </form></div></div>
 
-<div id="sm" class="md" role="dialog" aria-modal="true" aria-label="Appointment requested"><div class="mb ok" style="max-width:440px">
-<div class="ic"><svg class="i"><use href="#ck"/></svg></div><h3>Appointment requested</h3><p id="st" style="margin-top:10px">Thank you. Our clinic desk will contact you shortly to confirm your slot.</p>
+<div id="sm" class="md" role="dialog" aria-modal="true" aria-label="Appointment confirmation"><div class="mb ok" style="max-width:440px">
+<div class="ic"><svg class="i"><use href="#ck"/></svg></div><h3>Booking submitted</h3><p id="st" style="margin-top:10px">Please check your email for your appointment confirmation. If you do not see it, check your spam or junk folder.</p>
 <button class="btn b1" style="width:100%" onclick="closeSuccessModal()">Back to website</button></div></div>
 
 <script>
@@ -302,7 +302,13 @@ $('lg').textContent=l==='ta'?'English':'தமிழ்';chips();
 try{localStorage.setItem('lang',l)}catch(e){}}
 $('lg').onclick=function(){setLang(L==='en'?'ta':'en')};
 
-window.openModal=function(){$('bm').style.display='flex'};
+// Keep the date picker current; never rely on a hard-coded calendar date.
+function syncBookingDateMin(){var d=new Date(),min=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('ad').min=min;if(!$('ad').value||$('ad').value<min)$('ad').value=min;}
+syncBookingDateMin();
+$('pp').addEventListener('input',function(){this.setCustomValidity('');});
+$('pp').addEventListener('blur',function(){if(this.value&&!/^(?:\\+91[ -]?)?[6-9][0-9]{9}$/.test(this.value.replace(/[()]/g,'')))this.setCustomValidity('Enter a valid 10-digit Indian mobile number, optionally with +91.');});
+$('ad').addEventListener('change',function(){syncBookingDateMin();});
+window.openModal=function(){syncBookingDateMin();$('bm').style.display='flex'};
 window.openModalService=function(s){$('ss').value=s;openModal()};
 window.closeModal=function(){$('bm').style.display='none'};
 window.closeSuccessModal=function(){$('sm').style.display='none'};
@@ -315,21 +321,21 @@ e.preventDefault();
 var form=$('af'),submit=form.querySelector('button[type="submit"]'),n=$('pn').value.trim(),email=$('pe').value.trim(),p=$('pp').value.trim();
 var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value,time:$('at').value,notes:$('nt').value.trim(),website:$('bookingWebsite').value||''};
 if(!form.reportValidity())return;
-var chosen=new Date(payload.date+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);if(!payload.date||chosen<today){alert('Please choose today or a future date.');return;}
+var chosen=new Date(payload.date+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);if(!payload.date||Number.isNaN(chosen.getTime())||chosen<today){alert('Please choose today or a future date.');return;}if(!/^(?:\\+91[ -]?)?[6-9][0-9]{9}$/.test(payload.phone.replace(/[()]/g,''))){alert('Please enter a valid 10-digit Indian mobile number, optionally with +91.');return;}
 if(payload.website)return;
 submit.disabled=true;submit.textContent=L==='ta'?'அனுப்புகிறது…':'Submitting…';
 try{
 var saved=await supabaseClient.from('appointments').insert([{patient_name:payload.name,email:payload.email,phone:payload.phone,service:payload.service,appointment_date:payload.date,appointment_time:payload.time,symptoms:payload.notes,status:'Confirmed'}]);
 if(saved.error)throw new Error('Appointment could not be saved to the clinic system: '+saved.error.message);
-var emailNotice='The appointment has been saved. The clinic will contact you to confirm your slot.';
+var emailNotice='Your appointment has been saved. Please check your email for the appointment confirmation. If it is not in your inbox, check spam or junk mail.';
 try{
 var response=await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
 if(!response.ok)throw new Error('Email service returned HTTP '+response.status);
 var result=await response.json();
 if(!result||result.status!=='success')throw new Error(result&&result.message?result.message:'Email notification was not confirmed.');
-emailNotice='A confirmation email has also been requested for '+email+'.';
-}catch(emailErr){console.error('Apps Script notification issue:',emailErr);emailNotice=' Your request is saved, but the email notification could not be confirmed. Please call the clinic if you need immediate confirmation.';}
-$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் கோரிக்கை பதிவு செய்யப்பட்டது. மருத்துவமனை உங்கள் நேரத்தை உறுதிப்படுத்த தொடர்பு கொள்ளும்.'):('Thank you, '+n+'. Your appointment request has been saved. '+emailNotice);
+emailNotice='A confirmation email has been sent to '+email+'. Please check your inbox and spam or junk folder.';
+}catch(emailErr){console.error('Apps Script notification issue:',emailErr);emailNotice=' Your booking is saved, but we could not confirm that the email was sent. Please check your email shortly or call the clinic.';}
+$('st').textContent=L==='ta'?('நன்றி '+n+'. உங்கள் முன்பதிவு பதிவு செய்யப்பட்டது. மின்னஞ்சலில் உறுதிப்படுத்தலைச் சரிபார்க்கவும்.'):('Thank you, '+n+'. '+emailNotice);
 closeModal();$('sm').style.display='flex';form.reset();
 }catch(err){
 alert(L==='ta'?'முன்பதிவை பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.':'We could not save your appointment. Please try again or use WhatsApp booking. Details: '+err.message);
