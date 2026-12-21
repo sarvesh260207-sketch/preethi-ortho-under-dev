@@ -35,8 +35,8 @@ nav .w{display:flex;align-items:center;justify-content:space-between;height:76px
 .hero p.lead{font-size:1.1rem;color:var(--mu);max-width:30em;margin:0 0 34px}
 .cta{display:flex;gap:14px;flex-wrap:wrap}
 .open{display:flex;align-items:center;gap:10px;margin-top:30px;font-size:.9rem;color:var(--mu)}.open i{width:9px;height:9px;border-radius:50%;background:#10b981;box-shadow:0 0 0 5px rgba(16,185,129,.18)}
-.ph{position:relative}.ph .main{border-radius:28px;overflow:hidden;aspect-ratio:1/1.05;box-shadow:0 40px 80px -30px rgba(21,80,184,.55)}
-.ph img{width:100%;height:100%;object-fit:cover}
+.ph{position:relative}.ph .main{border-radius:28px;overflow:hidden;aspect-ratio:auto;box-shadow:0 40px 80px -30px rgba(21,80,184,.55)}
+.ph img{width:100%;height:auto;object-fit:contain;object-position:center}
 .ph .info{position:absolute;left:-36px;bottom:36px;background:var(--ink);color:#e8ecf3;padding:20px 24px;border-radius:18px;max-width:270px;border:1px solid rgba(191,220,255,.35);box-shadow:0 20px 50px -15px rgba(21,80,184,.4);font-size:.85rem}
 .ph .info b{display:block;font:600 1.05rem var(--serif);color:var(--gold2);margin-bottom:6px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
@@ -79,7 +79,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 #intro h1{font-size:clamp(1.8rem,5vw,3rem);animation:up .9s ease both}#intro small{display:block;color:var(--gold2);margin-top:12px;letter-spacing:.14em;font-size:.8rem;animation:up .9s ease .25s both}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes out{to{opacity:0;visibility:hidden}}
 @media(max-width:960px){.links a:not(.tel){display:none}.hero .w,.two,.loc{grid-template-columns:1fr;gap:44px}.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr}.ph .info{left:16px;bottom:16px}.fg{grid-template-columns:1fr}.sec{padding:76px 0}.bento{grid-template-rows:260px 220px 220px}}
-@media(max-width:600px){.grid4,.chk,.fr{grid-template-columns:1fr}.bento{grid-template-columns:1fr;grid-template-rows:340px 240px 240px}.bento figure:first-child{grid-row:auto}.fl .btn span{display:none}.fl .btn{padding:15px}.links .tel span{display:none}.rt{flex-direction:column;align-items:flex-start}.ph .info{display:none}.ph .main{aspect-ratio:4/3}.ph .main img{object-fit:cover}}
+@media(max-width:600px){.grid4,.chk,.fr{grid-template-columns:1fr}.bento{grid-template-columns:1fr;grid-template-rows:340px 240px 240px}.bento figure:first-child{grid-row:auto}.fl .btn span{display:none}.fl .btn{padding:15px}.links .tel span{display:none}.rt{flex-direction:column;align-items:flex-start}.ph .info{display:none}.ph .main{aspect-ratio:auto}.ph .main img{height:auto;object-fit:contain}}
 .lang{font:600 .85rem var(--sans);border:1px solid var(--ln);background:transparent;color:var(--tx);padding:9px 16px;border-radius:999px;cursor:pointer}.lang:hover{border-color:var(--gold)}
 .docs{display:grid;grid-template-columns:1fr 1fr;gap:24px}.dc{background:var(--card);border:1px solid var(--ln);border-radius:26px;padding:36px;display:grid;gap:26px;align-content:space-between;box-shadow:0 24px 50px -34px rgba(21,80,184,.4)}
 .dh{display:flex;gap:20px;align-items:center}.av{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,var(--ink2),var(--ink));color:#fff;display:grid;place-items:center;font:700 1.9rem var(--serif);flex:none}
@@ -158,7 +158,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 <div class="open"><i></i><span><b style="color:var(--tx)">Open now</b> · Closes 9:00 PM, every day</span></div>
 </div>
 <div class="ph">
-<div class="main"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797747122/BST00519.JPG_10000.jpg" alt="Preethi Ortho and Diabetes Care building with ambulance at the entrance" fetchpriority="high"></div>
+<div class="main"><img src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797846883/2e81b56a-b87e-4066-a39c-db89707b3974.png" alt="Preethi Ortho and Diabetes Care building with ambulance at the entrance" fetchpriority="high"></div>
 <div class="info"><b>Radha Nagar Main Rd</b>77, Srinivasapuram, Chromepet, Tambaram 600044<br>Ambulance support at the entrance.</div>
 </div>
 </div></header>
