@@ -194,7 +194,7 @@ function jsonResponse(value) {
 }
 
 function validateAppointmentDate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
   var parts = value.split("-").map(Number);
   var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
   if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== parts[2]) {
