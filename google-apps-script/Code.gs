@@ -56,11 +56,12 @@ function doPost(e) {
       );
     }
 
-    if (!isValidEmail(appointment.email) || appointment.phone.replace(/\D/g, "").length < 8 || appointment.phone.length > 18 || appointment.name.length < 2 || appointment.notes.length > 1000) {
+    if (!isValidEmail(appointment.email) || !/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(appointment.phone) || appointment.name.length < 2 || appointment.notes.length > 1000) {
       throw new Error("Please enter a valid patient email address.");
     }
 
-    validateAppointmentDate(appointment.date);\n    validateAppointmentTime(appointment.time);
+    validateAppointmentDate(appointment.date);
+    validateAppointmentTime(appointment.time);
     enforceRateLimit(appointment.email, appointment.phone);
 
     // Save the request when this Apps Script is linked to a spreadsheet.
@@ -101,8 +102,8 @@ function sendClinicNotification(a) {
     "Preferred time: " + a.time + "\n" +
     "Symptoms / Notes: " + (a.notes || "None provided") + "\n\n" +
     "ACTION REQUIRED\n" +
-    "Please contact the patient to check availability and confirm the slot. " +
-    "The appointment has been recorded as confirmed.\n\n" +
+    "The appointment is already recorded as confirmed in the clinic appointment system. " +
+    "Please contact the patient only if any clarification is required.\n\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
@@ -120,12 +121,12 @@ function sendPatientReceipt(a) {
   const body =
     "Dear " + a.name + ",\n\n" +
     "Thank you for contacting " + CLINIC_NAME + ". " +
-    "Your appointment has been recorded as confirmed.\n\n" +
+    "Your appointment is confirmed in the clinic appointment system.\n\n" +
     "YOUR REQUEST\n" +
     "Department / Service: " + a.service + "\n" +
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n\n" +
-    "Your appointment is confirmed. Please contact the clinic if you need to make any changes.\n\n" +
+    "Your appointment is confirmed. Please keep this email for your reference. Contact the clinic if you need to make any changes.\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
@@ -193,11 +194,15 @@ function jsonResponse(value) {
 }
 
 function validateAppointmentDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
-  var p=value.split("-").map(Number), d=new Date(p[0],p[1]-1,p[2]);
-  if(d.getFullYear()!==p[0]||d.getMonth()!==p[1]-1||d.getDate()!==p[2]) throw new Error("Invalid appointment date.");
-  var today=new Date(); today.setHours(0,0,0,0); if(d<today) throw new Error("Past dates cannot be booked.");
-  if(d.getDay()!==0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
+  var parts = value.split("-").map(Number);
+  var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== parts[2]) {
+    throw new Error("Invalid appointment date.");
+  }
+  var todayIndia = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  if (value < todayIndia) throw new Error("Past dates cannot be booked.");
+  if (date.getUTCDay() !== 0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
 }
 function validateAppointmentTime(value) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error("Invalid appointment time.");
