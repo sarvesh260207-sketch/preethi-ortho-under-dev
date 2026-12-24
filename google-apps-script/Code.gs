@@ -61,7 +61,7 @@ function doPost(e) {
     }
 
     validateAppointmentDate(appointment.date);
-    validateAppointmentTime(appointment.time);
+    validateAppointmentTime(appointment.time, appointment.service);
     enforceRateLimit(appointment.email, appointment.phone);
 
     // Save the request when this Apps Script is linked to a spreadsheet.
@@ -204,10 +204,11 @@ function validateAppointmentDate(value) {
   if (value < todayIndia) throw new Error("Past dates cannot be booked.");
   if (date.getUTCDay() !== 0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
 }
-function validateAppointmentTime(value) {
+function validateAppointmentTime(value, service) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new Error("Invalid appointment time.");
   var parts=value.split(":").map(Number), minutes=parts[0]*60+parts[1];
-  if(minutes<17*60||minutes>=22*60) throw new Error("Appointments are available between 5:00 PM and 10:00 PM.");
+  if(minutes<16*60||minutes>=22*60) throw new Error("Appointments are available between 4:00 PM and 10:00 PM.");
+  if(/x-?ray/i.test(String(service||"")) && minutes<17*60) throw new Error("X-ray appointments are available from 5:00 PM to 10:00 PM.");
 }
 function enforceRateLimit(email, phone) {
   var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
