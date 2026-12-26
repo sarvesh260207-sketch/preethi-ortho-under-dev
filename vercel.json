@@ -37,37 +37,12 @@
           "value": "no-store, max-age=0"
         }
       ]
-    },
-    {
-      "source": "/admin.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-store, max-age=0"
-        }
-      ]
     }
   ],
   "rewrites": [
     {
       "source": "/admin",
       "destination": "/admin.html"
-    },
-    {
-      "source": "/admin/",
-      "destination": "/admin.html"
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/admin.html",
-      "destination": "/admin",
-      "permanent": true
-    },
-    {
-      "source": "/admin/",
-      "destination": "/admin",
-      "permanent": true
     }
   ]
 }
