@@ -15,10 +15,12 @@
     },
     {
       "src": "^/admin\\.html$",
+      "dest": "/404.html",
       "status": 404
     },
     {
       "src": "^/admin/$",
+      "dest": "/404.html",
       "status": 404
     },
     {
