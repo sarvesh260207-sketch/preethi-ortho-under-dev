@@ -93,5 +93,6 @@ $('verifyAndChangePassword').onclick=async()=>{
  }catch(err){$('resetStatus').classList.add('bad');$('resetStatus').textContent='Verification failed or code expired. Check the code and try again, or request a new one.'}
  finally{btn.disabled=false}
 };
-\ndb.auth.onAuthStateChange((_event,session)=>{if(!session){showApp(false);return}if(session.user?.email?.toLowerCase()!==ADMIN_EMAIL){showApp(false);void db.auth.signOut()}});(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session&&data.session.user?.email?.toLowerCase()===ADMIN_EMAIL){showApp(true);await loadRows()}else if(data.session){await db.auth.signOut();showApp(false)}})();
+
+db.auth.onAuthStateChange((_event,session)=>{if(!session){showApp(false);return}if(session.user?.email?.toLowerCase()!==ADMIN_EMAIL){showApp(false);void db.auth.signOut()}});(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session&&data.session.user?.email?.toLowerCase()===ADMIN_EMAIL){showApp(true);await loadRows()}else if(data.session){await db.auth.signOut();showApp(false)}})();
 </script></body></html>
