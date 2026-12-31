@@ -186,6 +186,29 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 #doctors .doctor-photo-pradeep img{width:100%;height:100%;object-fit:cover;object-position:center 34%;transform:scale(1.2) translateY(-2.5%);transform-origin:center 38%}
 @media(max-width:700px){#doctors .av.doctor-photo{width:70px;height:70px;border-radius:21px}}
 
+
+/* Mobile Tamil typography and compact clinic header */
+@media(max-width:600px){
+  nav .w{height:76px;min-height:76px;padding-left:14px;padding-right:14px;gap:8px;overflow:visible}
+  .logo{gap:8px;min-width:0;flex:1 1 auto;max-width:54%;align-items:center}
+  .logo .mk{width:54px;height:54px;max-width:54px;max-height:54px}
+  .logo>span{display:block;min-width:0;max-width:calc(100% - 62px);overflow:hidden}
+  .logo b{font-size:.96rem;line-height:1.12;white-space:normal;overflow-wrap:anywhere}
+  .logo small{display:block;font-size:.48rem;line-height:1.25;letter-spacing:.015em;white-space:normal;overflow-wrap:anywhere}
+  .links{flex:0 0 auto;gap:8px;min-width:0}
+  .links .tel{width:46px;height:42px;justify-content:center;padding:0;flex:none}
+  .links .tel span{display:none}
+  .lang{padding:10px 13px;white-space:nowrap;font-size:.82rem}
+  .hero{padding:48px 0 66px}
+  .hero .w{grid-template-columns:minmax(0,1fr);gap:34px}
+  .hero h1{font-size:clamp(2rem,8.4vw,2.8rem);line-height:1.16;letter-spacing:-.035em;max-width:100%;overflow-wrap:anywhere;word-break:normal}
+  .hero p.lead{font-size:.98rem;line-height:1.75;max-width:100%;overflow-wrap:anywhere}
+  .rate{max-width:100%;gap:7px;padding:8px 11px;font-size:.76rem;flex-wrap:wrap}
+  .about-copy h2{font-size:clamp(2rem,8.5vw,2.65rem);line-height:1.13;letter-spacing:-.035em;overflow-wrap:anywhere;max-width:100%}
+  .about-intro{font-size:.98rem;line-height:1.7;overflow-wrap:anywhere}
+  .about-body{font-size:.88rem;line-height:1.75;overflow-wrap:anywhere}
+}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
