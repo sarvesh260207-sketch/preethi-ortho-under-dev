@@ -101,9 +101,8 @@ function sendClinicNotification(a) {
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n" +
     "Symptoms / Notes: " + (a.notes || "None provided") + "\n\n" +
-    "ACTION REQUIRED\n" +
-    "The appointment is already recorded as confirmed in the clinic appointment system. " +
-    "Please contact the patient only if any clarification is required.\n\n" +
+    "BOOKING STATUS\n" +
+    "This appointment is confirmed and recorded in the clinic appointment system.\n\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
@@ -120,9 +119,8 @@ function sendPatientReceipt(a) {
 
   const body =
     "Dear " + a.name + ",\n\n" +
-    "Thank you for contacting " + CLINIC_NAME + ". " +
-    "Your appointment is confirmed in the clinic appointment system.\n\n" +
-    "YOUR REQUEST\n" +
+    "Thank you for booking with " + CLINIC_NAME + ". Your appointment is confirmed.\n\n" +
+    "APPOINTMENT CONFIRMATION\n" +
     "Department / Service: " + a.service + "\n" +
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n\n" +
