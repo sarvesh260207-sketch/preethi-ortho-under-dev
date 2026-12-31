@@ -77,7 +77,7 @@ function doPost(e) {
     return jsonResponse({
       status: "success",
       message:
-        "Appointment request received. The clinic has been notified and a receipt has been emailed to the patient."
+        "Appointment confirmed. The clinic has been notified and a confirmation email has been sent to the patient."
     });
 
   } catch (error) {
@@ -88,10 +88,10 @@ function doPost(e) {
 
 function sendClinicNotification(a) {
   const subject =
-    "New Appointment Request — " + a.name + " (" + a.service + ")";
+    "Confirmed Appointment — " + a.name + " (" + a.service + ")";
 
   const body =
-    "A new appointment request was submitted through the clinic website.\n\n" +
+    "A new appointment has been successfully booked through the clinic website.\n\n" +
     "PATIENT DETAILS\n" +
     "Name: " + a.name + "\n" +
     "Email: " + a.email + "\n" +
@@ -116,7 +116,7 @@ function sendClinicNotification(a) {
 }
 
 function sendPatientReceipt(a) {
-  const subject = "We received your appointment request — " + CLINIC_NAME;
+  const subject = "Appointment Confirmation — " + CLINIC_NAME;
 
   const body =
     "Dear " + a.name + ",\n\n" +
@@ -126,7 +126,7 @@ function sendPatientReceipt(a) {
     "Department / Service: " + a.service + "\n" +
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n\n" +
-    "Your appointment is confirmed. Please keep this email for your reference. Contact the clinic if you need to make any changes.\n\n" +
+    "Your appointment has been successfully booked and confirmed. Please keep this email for your reference.\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
