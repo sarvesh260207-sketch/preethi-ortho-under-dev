@@ -77,7 +77,7 @@ function doPost(e) {
     return jsonResponse({
       status: "success",
       message:
-        "Appointment confirmed. The clinic has been notified and a confirmation email has been sent to the patient."
+        "Appointment details received and recorded. The clinic has been notified and an email has been sent to the patient."
     });
 
   } catch (error) {
@@ -119,12 +119,12 @@ function sendPatientReceipt(a) {
 
   const body =
     "Dear " + a.name + ",\n\n" +
-    "Thank you for booking with " + CLINIC_NAME + ". Your appointment is confirmed.\n\n" +
+    "Thank you for booking with " + CLINIC_NAME + ".\n\n" +
     "APPOINTMENT CONFIRMATION\n" +
     "Department / Service: " + a.service + "\n" +
     "Preferred date: " + a.date + "\n" +
     "Preferred time: " + a.time + "\n\n" +
-    "Your appointment has been successfully booked and confirmed. Please keep this email for your reference.\n\n" +
+    "Your appointment details have been successfully received and recorded in our clinic appointment system. Please keep this email for your reference.\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
@@ -203,7 +203,7 @@ function validateAppointmentDate(value) {
   if (date.getUTCDay() !== 0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
 }
 function validateAppointmentTime(value, service) {
-  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value)) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     throw new Error("Invalid appointment time.");
   }
 
