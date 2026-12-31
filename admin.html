@@ -27,11 +27,34 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
 .hidden{display:none!important}
 @media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:26px 20px}.appt{grid-template-columns:1fr 1fr}.actions{justify-content:flex-start}}
 @media(max-width:620px){.sidebar{position:static;width:auto;height:auto;padding:13px 16px}.sidebrand{padding:0}.nav-label,.nav-item,.side-foot{display:none}.main{margin:0;padding:23px 14px}.topbar{align-items:flex-start;flex-direction:column;margin-bottom:22px}.top-actions{width:100%;justify-content:space-between}.heading h1{font-size:25px}.stats{gap:9px}.stat{padding:15px}.stat-value{font-size:24px}.stat-note{font-size:10px}.section-head{padding:18px 16px 14px}.tools{padding:0 16px 14px}.appointment-list{padding:0 14px 16px}.appt{grid-template-columns:1fr 1fr;gap:12px;padding:14px}.patient-block{grid-column:1/-1}.actions{grid-column:1/-1}.confirmed{justify-self:start}.date-chip{font-size:11px}}
+
+/* Clinic-inspired visual refresh */
+.dashboard-hero{position:relative;isolation:isolate;min-height:220px;margin:-8px 0 25px;border-radius:22px;overflow:hidden;background:#173b67;box-shadow:0 18px 42px rgba(20,48,83,.16);display:flex;align-items:flex-end}
+.dashboard-hero:before{content:"";position:absolute;inset:0;z-index:-2;background-image:url("https://res.cloudinary.com/mdgk4waa/image/upload/v1797846883/2e81b56a-b87e-4066-a39c-db89707b3974.png");background-size:cover;background-position:center 54%;transform:scale(1.015)}
+.dashboard-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,31,58,.88) 0%,rgba(12,42,75,.69) 48%,rgba(12,42,75,.12) 100%),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px)}
+.hero-copy{padding:28px 30px;color:#fff;max-width:640px}.hero-kicker{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#c7ddf7;margin-bottom:9px}.hero-copy h2{font-size:25px;line-height:1.2;letter-spacing:-.8px}.hero-copy p{font-size:12px;line-height:1.65;color:#e2edf9;margin:9px 0 0;max-width:460px}
+.hero-accent{position:absolute;right:24px;top:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);backdrop-filter:blur(10px);padding:9px 12px;border-radius:30px;color:white;font-size:10px;font-weight:700;letter-spacing:.5px}
+.stat{background:linear-gradient(145deg,#fff 0%,#f9fbff 100%)}
+.stat:nth-child(1){border-top:3px solid #2c6eb5}.stat:nth-child(2){border-top:3px solid #55a5a0}.stat:nth-child(3){border-top:3px solid #7a8fd0}
+.section{background:linear-gradient(180deg,#fff 0%,#fcfdff 100%)}
+.section-head{background:linear-gradient(100deg,#f8fbff,#fff)}
+.appt{background:linear-gradient(110deg,#fff 0%,#fbfdff 100%)}
+.appt:hover{background:#f8fbff}
+@media(max-width:620px){.dashboard-hero{min-height:190px;margin:-2px 0 20px;background-position:center}.hero-copy{padding:22px 20px}.hero-copy h2{font-size:21px}.hero-accent{right:12px;top:12px;font-size:9px}}
+
 </style></head><body>
 <div id="loginView" class="login-wrap"><div class="login-card"><div class="logo-mark">P</div><div class="brand">PREETHI ORTHO</div><div class="brand-sub">AND DIABETES CARE · ADMIN PORTAL</div><h1>Welcome back</h1><p class="intro">Sign in to view and manage the clinic's appointment schedule.</p>
 <form id="loginForm"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="primary full" id="loginBtn">Sign in to dashboard</button><div class="error" id="loginError" role="alert"></div><a class="reset-link hidden" id="openPasswordResetLogin" href="#">Forgot password? Change using email OTP</a></form></div></div>
 <div id="appView" class="hidden"><aside class="sidebar"><div class="sidebrand"><div class="logo-mark">P</div><div><div class="brand">PREETHI ORTHO</div><div class="brand-sub">DIABETES CARE</div></div></div><div class="nav-label">Workspace</div><div class="nav-item"><span class="nav-icon">▦</span> Appointments</div><div class="side-foot">Private clinic workspace<br>Patient records are confidential.</div></aside>
 <main class="main"><header class="topbar"><div class="heading"><div class="eyebrow">Clinic workspace</div><h1>Appointment overview</h1><p>All patient appointments, organised in one place.</p></div><div class="top-actions"><div class="date-chip" id="todayLabel"></div><button class="icon-btn" id="refreshBtn">↻ &nbsp;Refresh</button><button class="icon-btn" id="openPasswordReset">Change password</button><button class="icon-btn" id="logoutBtn">Sign out</button></div></header>
+<section class="dashboard-hero" aria-label="Preethi Ortho clinic">
+  <div class="hero-copy">
+    <div class="hero-kicker">Preethi Ortho &amp; Diabetes Care</div>
+    <h2>Care, coordination &amp; every appointment in one place.</h2>
+    <p>Your clinic workspace is ready. Review today’s schedule, keep patient details organised and stay connected with every visit.</p>
+  </div>
+  <div class="hero-accent">CLINIC ADMIN · PRIVATE</div>
+</section>
 <section class="stats"><div class="stat"><div class="stat-label">Total appointments</div><div class="stat-value" id="total">0</div><div class="stat-note">All bookings received</div></div><div class="stat"><div class="stat-label">Today's appointments</div><div class="stat-value" id="today">0</div><div class="stat-note">Scheduled for today</div></div><div class="stat"><div class="stat-label">Upcoming appointments</div><div class="stat-value" id="upcoming">0</div><div class="stat-note">Future scheduled visits</div></div></section>
 <section class="section"><div class="section-head"><div><h2>Patient appointments</h2><p>Every booking is treated as confirmed.</p></div><span class="confirmed">All confirmed</span></div><div class="tools"><div class="searchbox"><span>⌕</span><input id="search" placeholder="Search patient, phone, email…"></div><select id="period"><option value="all">All appointments</option><option value="upcoming">Upcoming</option><option value="past">Past appointments</option></select><button class="icon-btn" id="exportBtn">↓ &nbsp;Export CSV</button></div><div id="appointmentList" class="appointment-list"><div class="empty">Loading appointments…</div></div></section><div class="footer-note">Preethi Ortho & Diabetes Care · Secure appointment management</div></main></div>
 <div id="passwordResetOverlay" class="reset-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
