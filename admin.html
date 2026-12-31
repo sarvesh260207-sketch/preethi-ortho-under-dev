@@ -42,6 +42,59 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
 .appt:hover{background:#f8fbff}
 @media(max-width:620px){.dashboard-hero{min-height:190px;margin:-2px 0 20px;background-position:center}.hero-copy{padding:22px 20px}.hero-copy h2{font-size:21px}.hero-accent{right:12px;top:12px;font-size:9px}}
 
+
+/* Blue-white graphical layer */
+:root{--blue:#155eb2;--blue2:#3d8de0;--pale:#eaf3ff;--line:#dce8f6;--bg:#f2f7fd}
+body{background:radial-gradient(ellipse at 80% 4%,rgba(190,220,255,.42),transparent 31%),radial-gradient(ellipse at 15% 70%,rgba(213,233,255,.42),transparent 28%),#f3f7fc}
+.sidebar{background:linear-gradient(160deg,#0c3970 0%,#155da7 54%,#0e2d56 100%);box-shadow:10px 0 36px rgba(15,64,119,.12)}
+.sidebar:after{content:"";position:absolute;pointer-events:none;right:-55px;bottom:100px;width:190px;height:190px;border:1px solid rgba(255,255,255,.1);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02)}
+.sidebrand .logo-mark{background:linear-gradient(145deg,#fff,#dcecff);color:#155da7;box-shadow:0 8px 22px rgba(0,0,0,.13)}
+.nav-item{background:linear-gradient(100deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px rgba(255,255,255,.1)}
+.main{position:relative}
+.dashboard-hero{min-height:250px;border:1px solid rgba(255,255,255,.7);box-shadow:0 22px 50px rgba(20,69,125,.18)}
+.dashboard-hero:before{background-position:center 48%;filter:saturate(.9) contrast(1.04)}
+.dashboard-hero:after{background:linear-gradient(90deg,rgba(7,39,82,.94) 0%,rgba(14,75,139,.78) 47%,rgba(18,83,148,.16) 100%),linear-gradient(0deg,rgba(5,28,61,.32),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 10px)}
+.dashboard-hero .hero-copy{position:relative;z-index:1;padding:32px 34px 34px}
+.hero-copy h2{max-width:480px;font-size:28px;text-shadow:0 2px 14px rgba(0,0,0,.18)}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:7px 11px;margin-bottom:13px;backdrop-filter:blur(8px)}
+.hero-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#8ed6ff;box-shadow:0 0 0 4px rgba(142,214,255,.18)}
+.hero-accent{right:22px;top:20px;background:rgba(235,246,255,.2);border-color:rgba(255,255,255,.4);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.hero-orbit{position:absolute;right:7%;bottom:-100px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(255,255,255,.26);box-shadow:0 0 0 22px rgba(255,255,255,.055),0 0 0 46px rgba(255,255,255,.04);pointer-events:none}
+.hero-orbit:before,.hero-orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.22);border-radius:50%}
+.hero-orbit:before{inset:34px}.hero-orbit:after{inset:72px}
+.hero-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;color:#f5faff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);font-size:10px;font-weight:700;backdrop-filter:blur(8px)}
+.hero-chip b{font-size:12px;color:#bce3ff}
+.stats{gap:18px}
+.stat{min-height:130px;padding:22px 23px 18px;border:1px solid #dce9f8;border-radius:19px;box-shadow:0 10px 28px rgba(29,82,140,.055);transition:transform .2s,box-shadow .2s}
+.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(29,82,140,.11)}
+.stat:after{width:112px;height:112px;right:-25px;top:-34px;background:linear-gradient(145deg,#edf6ff,#d9eaff)}
+.stat:before{position:absolute;right:18px;top:16px;z-index:1;width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#fff;color:#286db8;font-size:18px;font-weight:800;box-shadow:0 5px 15px rgba(35,92,168,.09)}
+.stat:nth-child(1):before{content:"▦"}.stat:nth-child(2):before{content:"◷"}.stat:nth-child(3):before{content:"↗"}
+.stat:nth-child(1){border-top:3px solid #2876c6}.stat:nth-child(2){border-top:3px solid #5a9ee0}.stat:nth-child(3){border-top:3px solid #87b7e8}
+.stat-value{font-size:32px;color:#155da7}
+.section{border:1px solid #dce8f6;border-radius:20px;box-shadow:0 16px 42px rgba(25,75,130,.07)}
+.section-head{padding-top:24px}
+.section-head h2{font-size:18px;color:#163e6c}
+.section-head h2:before{content:"";display:inline-block;vertical-align:middle;width:5px;height:19px;border-radius:5px;background:linear-gradient(#2d84d8,#a8d6ff);margin-right:10px}
+.tools input,.tools select{border-color:#dce8f6;background:#f7fbff}
+.searchbox input:focus,.tools select:focus{background:#fff}
+.appt{border-color:#e2ebf6;border-radius:15px;box-shadow:0 3px 12px rgba(22,67,113,.025)}
+.appt:hover{border-color:#a9ccef;box-shadow:0 12px 26px rgba(26,91,155,.09)}
+.confirmed{background:#e8f4ff;color:#1d68ad}
+.confirmed:before{background:#3489d2}
+.service-pill{background:#eaf4ff;color:#1d64aa;border:1px solid #d5e9ff}
+.small-btn{border-color:#dbe7f5}
+.small-btn:hover{background:#edf6ff;color:#145da6}
+.icon-btn{border-color:#d8e6f5;background:linear-gradient(180deg,#fff,#f6faff);box-shadow:0 3px 10px rgba(27,74,125,.04)}
+.icon-btn:hover{border-color:#9ec6ed;background:#edf6ff;color:#155da7}
+.login-wrap{background:radial-gradient(circle at 15% 15%,rgba(172,211,255,.6),transparent 30%),radial-gradient(circle at 90% 85%,rgba(202,229,255,.65),transparent 30%),linear-gradient(135deg,#f5f9ff,#eaf3ff)}
+.login-card{position:relative;overflow:hidden;border:1px solid #d8e8fa;box-shadow:0 25px 75px rgba(25,76,133,.14)}
+.login-card:after{content:"";position:absolute;right:-65px;top:-75px;width:190px;height:190px;border-radius:50%;border:1px solid #d7eaff;box-shadow:0 0 0 18px #f4f9ff,0 0 0 38px #edf5ff;pointer-events:none}
+.logo-mark{background:linear-gradient(145deg,#1762ad,#6eb1ed);box-shadow:0 10px 24px rgba(35,92,168,.2)}
+.primary{background:linear-gradient(110deg,#14549a,#3688d5);box-shadow:0 9px 20px rgba(35,92,168,.22)}
+@media(max-width:620px){.dashboard-hero{min-height:230px}.dashboard-hero .hero-copy{padding:24px 20px}.hero-copy h2{font-size:23px;max-width:330px}.hero-accent{top:12px;right:12px}.hero-orbit{right:-90px;bottom:-130px}.hero-chip-row{max-width:270px}.stats{gap:9px}.stat{min-height:120px;padding:15px 12px}.stat:before{right:10px;top:10px;width:28px;height:28px;font-size:14px}.stat-value{font-size:25px}.stat-label{max-width:100px;font-size:11px}}
+
 </style></head><body>
 <div id="loginView" class="login-wrap"><div class="login-card"><div class="logo-mark">P</div><div class="brand">PREETHI ORTHO</div><div class="brand-sub">AND DIABETES CARE · ADMIN PORTAL</div><h1>Welcome back</h1><p class="intro">Sign in to view and manage the clinic's appointment schedule.</p>
 <form id="loginForm"><label for="adminEmail">Admin email</label><input id="adminEmail" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="primary full" id="loginBtn">Sign in to dashboard</button><div class="error" id="loginError" role="alert"></div><a class="reset-link hidden" id="openPasswordResetLogin" href="#">Forgot password? Change using email OTP</a></form></div></div>
@@ -53,7 +106,13 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
     <h2>Care, coordination &amp; every appointment in one place.</h2>
     <p>Your clinic workspace is ready. Review today’s schedule, keep patient details organised and stay connected with every visit.</p>
   </div>
-  <div class="hero-accent">CLINIC ADMIN · PRIVATE</div>
+  <div class="hero-accent">✦ &nbsp; CLINIC ADMIN · PRIVATE</div>
+  <div class="hero-orbit" aria-hidden="true"></div>
+  <div class="hero-chip-row" style="position:absolute;left:34px;bottom:17px;z-index:1">
+    <span class="hero-chip"><b>✚</b> Orthopaedic care</span>
+    <span class="hero-chip"><b>♡</b> Diabetes care</span>
+    <span class="hero-chip"><b>◉</b> Patient-first service</span>
+  </div>
 </section>
 <section class="stats"><div class="stat"><div class="stat-label">Total appointments</div><div class="stat-value" id="total">0</div><div class="stat-note">All bookings received</div></div><div class="stat"><div class="stat-label">Today's appointments</div><div class="stat-value" id="today">0</div><div class="stat-note">Scheduled for today</div></div><div class="stat"><div class="stat-label">Upcoming appointments</div><div class="stat-value" id="upcoming">0</div><div class="stat-note">Future scheduled visits</div></div></section>
 <section class="section"><div class="section-head"><div><h2>Patient appointments</h2><p>Every booking is treated as confirmed.</p></div><span class="confirmed">All confirmed</span></div><div class="tools"><div class="searchbox"><span>⌕</span><input id="search" placeholder="Search patient, phone, email…"></div><select id="period"><option value="all">All appointments</option><option value="upcoming">Upcoming</option><option value="past">Past appointments</option></select><button class="icon-btn" id="exportBtn">↓ &nbsp;Export CSV</button></div><div id="appointmentList" class="appointment-list"><div class="empty">Loading appointments…</div></div></section><div class="footer-note">Preethi Ortho & Diabetes Care · Secure appointment management</div></main></div>
