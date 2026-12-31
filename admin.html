@@ -30,8 +30,8 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
 
 /* Clinic-inspired visual refresh */
 .dashboard-hero{position:relative;isolation:isolate;min-height:220px;margin:-8px 0 25px;border-radius:22px;overflow:hidden;background:#173b67;box-shadow:0 18px 42px rgba(20,48,83,.16);display:flex;align-items:flex-end}
-.dashboard-hero:before{content:"";position:absolute;inset:0;z-index:-2;background-image:url("https://res.cloudinary.com/mdgk4waa/image/upload/v1797846883/2e81b56a-b87e-4066-a39c-db89707b3974.png");background-size:cover;background-position:center 54%;transform:scale(1.015)}
-.dashboard-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,31,58,.88) 0%,rgba(12,42,75,.69) 48%,rgba(12,42,75,.12) 100%),repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 1px,transparent 1px 9px)}
+.dashboard-hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(110deg,#eaf4ff,#dcecff 55%,#f8fbff)}
+.dashboard-hero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,39,78,.92) 0%,rgba(12,54,99,.78) 38%,rgba(12,54,99,.12) 68%,rgba(12,54,99,0) 100%)}
 .hero-copy{padding:28px 30px;color:#fff;max-width:640px}.hero-kicker{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#c7ddf7;margin-bottom:9px}.hero-copy h2{font-size:25px;line-height:1.2;letter-spacing:-.8px}.hero-copy p{font-size:12px;line-height:1.65;color:#e2edf9;margin:9px 0 0;max-width:460px}
 .hero-accent{position:absolute;right:24px;top:22px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);backdrop-filter:blur(10px);padding:9px 12px;border-radius:30px;color:white;font-size:10px;font-weight:700;letter-spacing:.5px}
 .stat{background:linear-gradient(145deg,#fff 0%,#f9fbff 100%)}
@@ -52,8 +52,9 @@ body{background:radial-gradient(ellipse at 80% 4%,rgba(190,220,255,.42),transpar
 .nav-item{background:linear-gradient(100deg,rgba(255,255,255,.2),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px rgba(255,255,255,.1)}
 .main{position:relative}
 .dashboard-hero{min-height:250px;border:1px solid rgba(255,255,255,.7);box-shadow:0 22px 50px rgba(20,69,125,.18)}
-.dashboard-hero:before{background-position:center 48%;filter:saturate(.9) contrast(1.04)}
-.dashboard-hero:after{background:linear-gradient(90deg,rgba(7,39,82,.94) 0%,rgba(14,75,139,.78) 47%,rgba(18,83,148,.16) 100%),linear-gradient(0deg,rgba(5,28,61,.32),transparent 70%),repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 10px)}
+.dashboard-hero:before{background:linear-gradient(110deg,#eaf4ff,#dcecff 55%,#f8fbff)}
+.dashboard-hero:after{background:linear-gradient(90deg,rgba(7,39,82,.94) 0%,rgba(14,75,139,.78) 34%,rgba(18,83,148,.12) 66%,rgba(18,83,148,0) 100%)}
+.hero-storefront{position:absolute;z-index:-1;right:0;top:0;width:66%;height:100%;object-fit:contain;object-position:right center;background:#edf5ff;filter:none}
 .dashboard-hero .hero-copy{position:relative;z-index:1;padding:32px 34px 34px}
 .hero-copy h2{max-width:480px;font-size:28px;text-shadow:0 2px 14px rgba(0,0,0,.18)}
 .hero-kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:30px;padding:7px 11px;margin-bottom:13px;backdrop-filter:blur(8px)}
@@ -93,7 +94,7 @@ body{background:radial-gradient(ellipse at 80% 4%,rgba(190,220,255,.42),transpar
 .login-card:after{content:"";position:absolute;right:-65px;top:-75px;width:190px;height:190px;border-radius:50%;border:1px solid #d7eaff;box-shadow:0 0 0 18px #f4f9ff,0 0 0 38px #edf5ff;pointer-events:none}
 .logo-mark{background:linear-gradient(145deg,#1762ad,#6eb1ed);box-shadow:0 10px 24px rgba(35,92,168,.2)}
 .primary{background:linear-gradient(110deg,#14549a,#3688d5);box-shadow:0 9px 20px rgba(35,92,168,.22)}
-@media(max-width:620px){.dashboard-hero{min-height:230px}.dashboard-hero .hero-copy{padding:24px 20px}.hero-copy h2{font-size:23px;max-width:330px}.hero-accent{top:12px;right:12px}.hero-orbit{right:-90px;bottom:-130px}.hero-chip-row{max-width:270px}.stats{gap:9px}.stat{min-height:120px;padding:15px 12px}.stat:before{right:10px;top:10px;width:28px;height:28px;font-size:14px}.stat-value{font-size:25px}.stat-label{max-width:100px;font-size:11px}}
+@media(max-width:620px){.dashboard-hero{min-height:230px}.hero-storefront{width:100%;opacity:.58;object-position:center center}.dashboard-hero:after{background:linear-gradient(90deg,rgba(7,39,82,.94) 0%,rgba(14,75,139,.72) 50%,rgba(18,83,148,.28) 100%)}.dashboard-hero .hero-copy{padding:24px 20px}.hero-copy h2{font-size:23px;max-width:330px}.hero-accent{top:12px;right:12px}.hero-orbit{right:-90px;bottom:-130px}.hero-chip-row{max-width:270px}.stats{gap:9px}.stat{min-height:120px;padding:15px 12px}.stat:before{right:10px;top:10px;width:28px;height:28px;font-size:14px}.stat-value{font-size:25px}.stat-label{max-width:100px;font-size:11px}}
 
 </style></head><body>
 <div id="loginView" class="login-wrap"><div class="login-card"><div class="logo-mark">P</div><div class="brand">PREETHI ORTHO</div><div class="brand-sub">AND DIABETES CARE · ADMIN PORTAL</div><h1>Welcome back</h1><p class="intro">Sign in to view and manage the clinic's appointment schedule.</p>
@@ -101,6 +102,7 @@ body{background:radial-gradient(ellipse at 80% 4%,rgba(190,220,255,.42),transpar
 <div id="appView" class="hidden"><aside class="sidebar"><div class="sidebrand"><div class="logo-mark">P</div><div><div class="brand">PREETHI ORTHO</div><div class="brand-sub">DIABETES CARE</div></div></div><div class="nav-label">Workspace</div><div class="nav-item"><span class="nav-icon">▦</span> Appointments</div><div class="side-foot">Private clinic workspace<br>Patient records are confidential.</div></aside>
 <main class="main"><header class="topbar"><div class="heading"><div class="eyebrow">Clinic workspace</div><h1>Appointment overview</h1><p>All patient appointments, organised in one place.</p></div><div class="top-actions"><div class="date-chip" id="todayLabel"></div><button class="icon-btn" id="refreshBtn">↻ &nbsp;Refresh</button><button class="icon-btn" id="openPasswordReset">Change password</button><button class="icon-btn" id="logoutBtn">Sign out</button></div></header>
 <section class="dashboard-hero" aria-label="Preethi Ortho clinic">
+  <img class="hero-storefront" src="https://res.cloudinary.com/mdgk4waa/image/upload/v1797846883/2e81b56a-b87e-4066-a39c-db89707b3974.png" alt="Preethi Ortho clinic storefront">
   <div class="hero-copy">
     <div class="hero-kicker">Preethi Ortho &amp; Diabetes Care</div>
     <h2>Care, coordination &amp; every appointment in one place.</h2>
