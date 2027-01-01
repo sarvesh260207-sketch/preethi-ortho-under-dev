@@ -29,11 +29,6 @@ function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents || "{}");
 
-    // Quietly accept bot honeypot submissions without sending email.
-    if (data.website) {
-      return jsonResponse({ status: "success", message: "Request received." });
-    }
-
     var appointment = {
       name: clean(data.name, 100),
       email: clean(data.email, 254).toLowerCase(),
