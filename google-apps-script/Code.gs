@@ -133,8 +133,8 @@ function validateAppointment(a) {
 
   var todayIndia = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
   if (a.date < todayIndia) throw new Error("Past dates cannot be booked.");
-  if (date.getUTCDay() !== 0) {
-    throw new Error("Online appointments are available on Sundays only.");
+  if (date.getUTCDay() === 0) {
+    throw new Error("Online appointments are not available on Sundays. Please choose Monday to Saturday.");
   }
 
   var timeParts = a.time.split(":").map(Number);
@@ -151,7 +151,7 @@ function validateAppointment(a) {
 }
 
 function sendClinicNotification(a) {
-  var subject = "New Appointment — " + a.name + " (" + a.service + ")";
+  var subject = "New Appointment Request — " + a.name + " (" + a.service + ")";
   var body =
     "A new appointment has been saved through the clinic website.\n\n" +
     "PATIENT DETAILS\n" +
@@ -176,10 +176,10 @@ function sendClinicNotification(a) {
 }
 
 function sendPatientReceipt(a) {
-  var subject = "Appointment Confirmation — " + CLINIC_NAME;
+  var subject = "Appointment Request Received — " + CLINIC_NAME;
   var body =
     "Dear " + a.name + ",\n\n" +
-    "Thank you for booking with " + CLINIC_NAME + ". Your appointment details have been saved.\n\n" +
+    "Thank you for requesting an appointment with " + CLINIC_NAME + ". We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\n\n" +
     "APPOINTMENT DETAILS\n" +
     "Service: " + a.service + "\n" +
     "Date: " + a.date + "\n" +
