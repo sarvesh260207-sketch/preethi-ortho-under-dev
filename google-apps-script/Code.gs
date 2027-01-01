@@ -1,108 +1,169 @@
 /**
- * Preethi Ortho and Diabetes Care — appointment booking email service
+ * Preethi Ortho and Diabetes Care — appointment email service
  *
- * Deploy this project as a Web App:
- *   Execute as: Me
- *   Who has access: Anyone
+ * The website saves the appointment to the company Supabase project first.
+ * This endpoint sends the clinic notification and patient receipt.
  *
- * Website JSON fields:
- *   name, email, phone, service, date, time, notes
- *
- * Clinic booking notifications ALWAYS go to ADMIN_EMAIL.
- * Patient receipts go to the email address supplied in the booking form.
+ * Deploy as Web App: Execute as Me; access Anyone.
  */
 
 const ADMIN_EMAIL = "preethiod2026@gmail.com";
 const CLINIC_NAME = "Preethi Ortho and Diabetes Care";
 const CLINIC_ADDRESS =
   "77, Radha Nagar Main Rd, Srinivasapuram, Chromepet, Tambaram, Tamil Nadu 600044";
+const TIME_ZONE = "Asia/Kolkata";
 
 function doGet() {
   return jsonResponse({
     status: "success",
-    service: "Preethi Ortho appointment service",
-    message: "The booking endpoint is active."
+    service: "Preethi Ortho appointment email service",
+    message: "The booking email endpoint is active."
   });
 }
 
 function doPost(e) {
+  if (!e || !e.postData || !e.postData.contents) {
+    return jsonResponse({ status: "error", message: "No appointment details were received." });
+  }
+
   try {
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error("No appointment details were received.");
+    var data = JSON.parse(e.postData.contents || "{}");
+
+    // Quietly accept bot honeypot submissions without sending email.
+    if (data.website) {
+      return jsonResponse({ status: "success", message: "Request received." });
     }
 
-    const data = JSON.parse(e.postData.contents);
-    if (data.website) return jsonResponse({status:"success",message:"Request received."});
-
-    const appointment = {
+    var appointment = {
       name: clean(data.name, 100),
       email: clean(data.email, 254).toLowerCase(),
       phone: clean(data.phone, 18),
       service: clean(data.service || "General Consultation", 120),
-      date: clean(data.date, 30),
-      time: clean(data.time, 60),
+      date: clean(data.date, 10),
+      time: clean(data.time, 5),
       notes: clean(data.notes, 1000)
     };
 
-    if (
-      !appointment.name ||
-      !appointment.email ||
-      !appointment.phone ||
-      !appointment.date ||
-      !appointment.time
-    ) {
-      throw new Error(
-        "Please provide your name, email, phone number, preferred date and preferred time."
-      );
+    validateAppointment(appointment);
+
+    // Stable per-booking key: a retry can send whichever recipient did not
+    // receive their first attempt without resending the successful email.
+    var digest = appointmentDigest(appointment);
+    var props = PropertiesService.getScriptProperties();
+    var lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+
+    var clinicSent = props.getProperty("booking_" + digest + "_clinic") === "sent";
+    var patientSent = props.getProperty("booking_" + digest + "_patient") === "sent";
+    var clinicError = "";
+    var patientError = "";
+
+    try {
+      if (!clinicSent) {
+        try {
+          sendClinicNotification(appointment);
+          props.setProperty("booking_" + digest + "_clinic", "sent");
+          clinicSent = true;
+        } catch (err) {
+          clinicError = safeError(err);
+          console.error("Clinic email failed: " + clinicError);
+        }
+      }
+
+      if (!patientSent) {
+        try {
+          sendPatientReceipt(appointment);
+          props.setProperty("booking_" + digest + "_patient", "sent");
+          patientSent = true;
+        } catch (err) {
+          patientError = safeError(err);
+          console.error("Patient email failed: " + patientError);
+        }
+      }
+    } finally {
+      lock.releaseLock();
     }
 
-    if (!isValidEmail(appointment.email) || !/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(appointment.phone) || appointment.name.length < 2 || appointment.notes.length > 1000) {
-      throw new Error("Please check the patient name, email, phone number and notes.");
+    if (clinicSent && patientSent) {
+      // Optional Google Sheet audit trail. Supabase remains the appointment
+      // system of record; sheet logging must never block email delivery.
+      logToSheetOnce(digest, appointment);
+      return jsonResponse({
+        status: "success",
+        clinicSent: true,
+        patientSent: true,
+        message: "Both appointment emails were accepted by the mail service."
+      });
     }
-
-    validateAppointmentDate(appointment.date);
-    validateAppointmentTime(appointment.time, appointment.service);
-    enforceRateLimit(appointment.email, appointment.phone);
-
-    // Save the request when this Apps Script is linked to a spreadsheet.
-    // Email notifications continue to work if no spreadsheet is attached.
-    logToSheet(appointment);
-
-    // Clinic-side notification is always delivered to ADMIN_EMAIL.
-    sendClinicNotification(appointment);
-
-    // Patient receipt is delivered to the email entered in the form.
-    sendPatientReceipt(appointment);
 
     return jsonResponse({
-      status: "success",
-      message:
-        "Appointment details received and recorded. The clinic has been notified and an email has been sent to the patient."
+      status: "error",
+      clinicSent: clinicSent,
+      patientSent: patientSent,
+      clinicError: clinicError,
+      patientError: patientError,
+      message: "The appointment is saved, but one or more confirmation emails could not be sent. Please retry."
     });
 
   } catch (error) {
-    console.error("Appointment submission failed: " + String(error && error.message || "unknown").slice(0,300));
-    return jsonResponse({status:"error",message:"Unable to process this booking. Please check the details and try again."});
+    console.error("Appointment submission failed: " + safeError(error));
+    return jsonResponse({
+      status: "error",
+      message: "Unable to process the appointment email request. Please check the details and try again."
+    });
+  }
+}
+
+function validateAppointment(a) {
+  if (!a.name || a.name.length < 2 || !a.email || !a.phone || !a.date || !a.time) {
+    throw new Error("Required appointment details are missing.");
+  }
+  if (!isValidEmail(a.email)) throw new Error("Invalid patient email address.");
+  if (!/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(a.phone)) throw new Error("Invalid Indian phone number.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) throw new Error("Invalid appointment date.");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)) throw new Error("Invalid appointment time.");
+
+  var parts = a.date.split("-").map(Number);
+  var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  if (date.getUTCFullYear() !== parts[0] ||
+      date.getUTCMonth() !== parts[1] - 1 ||
+      date.getUTCDate() !== parts[2]) {
+    throw new Error("Invalid appointment date.");
+  }
+
+  var todayIndia = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
+  if (a.date < todayIndia) throw new Error("Past dates cannot be booked.");
+  if (date.getUTCDay() !== 0) {
+    throw new Error("Online appointments are available on Sundays only.");
+  }
+
+  var timeParts = a.time.split(":").map(Number);
+  var minutes = timeParts[0] * 60 + timeParts[1];
+  var isXray = /x-?ray/i.test(a.service);
+  var earliest = isXray ? 17 * 60 : 16 * 60;
+  var closing = 22 * 60;
+
+  if (minutes < earliest || minutes >= closing || minutes % 30 !== 0) {
+    throw new Error(isXray
+      ? "Digital X-ray appointments are available from 5:00 PM to 9:30 PM."
+      : "Appointments are available from 4:00 PM to 9:30 PM.");
   }
 }
 
 function sendClinicNotification(a) {
-  const subject =
-    "Confirmed Appointment — " + a.name + " (" + a.service + ")";
-
-  const body =
-    "A new appointment has been successfully booked through the clinic website.\n\n" +
+  var subject = "New Appointment — " + a.name + " (" + a.service + ")";
+  var body =
+    "A new appointment has been saved through the clinic website.\n\n" +
     "PATIENT DETAILS\n" +
     "Name: " + a.name + "\n" +
     "Email: " + a.email + "\n" +
     "Phone: " + a.phone + "\n\n" +
     "APPOINTMENT DETAILS\n" +
-    "Department / Service: " + a.service + "\n" +
-    "Preferred date: " + a.date + "\n" +
-    "Preferred time: " + a.time + "\n" +
-    "Symptoms / Notes: " + (a.notes || "None provided") + "\n\n" +
-    "BOOKING STATUS\n" +
-    "This appointment is confirmed and recorded in the clinic appointment system.\n\n" +
+    "Service: " + a.service + "\n" +
+    "Date: " + a.date + "\n" +
+    "Time: " + a.time + "\n" +
+    "Notes: " + (a.notes || "None provided") + "\n\n" +
+    "The appointment record was saved by the website to the clinic appointment system.\n\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
@@ -115,16 +176,14 @@ function sendClinicNotification(a) {
 }
 
 function sendPatientReceipt(a) {
-  const subject = "Appointment Confirmation — " + CLINIC_NAME;
-
-  const body =
+  var subject = "Appointment Confirmation — " + CLINIC_NAME;
+  var body =
     "Dear " + a.name + ",\n\n" +
-    "Thank you for booking with " + CLINIC_NAME + ".\n\n" +
-    "APPOINTMENT CONFIRMATION\n" +
-    "Department / Service: " + a.service + "\n" +
-    "Preferred date: " + a.date + "\n" +
-    "Preferred time: " + a.time + "\n\n" +
-    "Your appointment details have been successfully received and recorded in our clinic appointment system. Please keep this email for your reference.\n\n" +
+    "Thank you for booking with " + CLINIC_NAME + ". Your appointment details have been saved.\n\n" +
+    "APPOINTMENT DETAILS\n" +
+    "Service: " + a.service + "\n" +
+    "Date: " + a.date + "\n" +
+    "Time: " + a.time + "\n\n" +
     "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
     "Regards,\nPatient Care Team\n" + CLINIC_NAME;
 
@@ -137,41 +196,33 @@ function sendPatientReceipt(a) {
   });
 }
 
-function logToSheet(a) {
+function logToSheetOnce(digest, a) {
+  var props = PropertiesService.getScriptProperties();
+  var key = "booking_" + digest + "_sheet";
+  if (props.getProperty(key) === "logged") return;
+
   try {
-    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     if (!spreadsheet) return;
-
-    let sheet = spreadsheet.getSheetByName("Appointments");
-
+    var sheet = spreadsheet.getSheetByName("Appointments");
     if (!sheet) {
       sheet = spreadsheet.insertSheet("Appointments");
       sheet.appendRow([
-        "Timestamp",
-        "Patient Name",
-        "Patient Email",
-        "Phone",
-        "Service",
-        "Preferred Date",
-        "Preferred Time",
-        "Notes"
+        "Timestamp", "Patient Name", "Patient Email", "Phone",
+        "Service", "Preferred Date", "Preferred Time", "Notes"
       ]);
     }
-
-    sheet.appendRow([
-      new Date(),
-      a.name,
-      a.email,
-      a.phone,
-      a.service,
-      a.date,
-      a.time,
-      a.notes
-    ]);
+    sheet.appendRow([new Date(), a.name, a.email, a.phone, a.service, a.date, a.time, a.notes]);
+    props.setProperty(key, "logged");
   } catch (error) {
-    // A sheet issue must not prevent the email notifications.
-    console.error("Appointment sheet logging skipped: " + error.message);
+    console.error("Optional sheet logging skipped: " + safeError(error));
   }
+}
+
+function appointmentDigest(a) {
+  var raw = [a.name.toLowerCase(), a.email, a.phone.replace(/\D/g, ""), a.service.toLowerCase(), a.date, a.time].join("|");
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, "");
 }
 
 function clean(value, maxLength) {
@@ -185,53 +236,24 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+function safeError(error) {
+  return String(error && error.message ? error.message : error || "Unknown error").slice(0, 300);
+}
+
 function jsonResponse(value) {
   return ContentService
     .createTextOutput(JSON.stringify(value))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function validateAppointmentDate(value) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error("Invalid appointment date.");
-  var parts = value.split("-").map(Number);
-  var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
-  if (date.getUTCFullYear() !== parts[0] || date.getUTCMonth() !== parts[1] - 1 || date.getUTCDate() !== parts[2]) {
-    throw new Error("Invalid appointment date.");
-  }
-  var todayIndia = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
-  if (value < todayIndia) throw new Error("Past dates cannot be booked.");
-  if (date.getUTCDay() !== 0) throw new Error("Online appointments are available on Sundays only. Walk-ins are welcome on other days.");
-}
-function validateAppointmentTime(value, service) {
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) {
-    throw new Error("Invalid appointment time.");
-  }
-
-  var parts = value.split(":").map(Number);
-  var minutes = parts[0] * 60 + parts[1];
-  var isXray = /x-?ray/i.test(String(service || ""));
-  var earliest = isXray ? 17 * 60 : 16 * 60;
-  var closing = 22 * 60;
-
-  if (minutes < earliest || minutes >= closing) {
-    throw new Error(
-      isXray
-        ? "Digital X-ray appointments are available between 5:00 PM and 10:00 PM."
-        : "Appointments are available between 4:00 PM and 10:00 PM."
-    );
-  }
-
-  if (minutes % 30 !== 0) {
-    throw new Error("Please choose an available 30-minute appointment slot.");
-  }
-}
-
-function enforceRateLimit(email, phone) {
-  var cache=CacheService.getScriptCache(), lock=LockService.getScriptLock();
-  lock.waitLock(5000);
-  try {
-    var keys=["e:"+Utilities.base64EncodeWebSafe(email.toLowerCase()),"p:"+Utilities.base64EncodeWebSafe(phone.replace(/\D/g,""))];
-    if(keys.some(function(k){return !!cache.get(k);})) throw new Error("Please wait before submitting another booking.");
-    keys.forEach(function(k){cache.put(k,"1",90);});
-  } finally {lock.releaseLock();}
+function testEmailService() {
+  var remaining = MailApp.getRemainingDailyQuota();
+  if (remaining < 1) throw new Error("No email quota remains today.");
+  MailApp.sendEmail({
+    to: ADMIN_EMAIL,
+    subject: "Preethi Ortho email service test",
+    body: "The Preethi Ortho appointment email service test completed successfully.",
+    name: CLINIC_NAME
+  });
+  return "Test email accepted. Remaining recipient quota: " + (remaining - 1);
 }
