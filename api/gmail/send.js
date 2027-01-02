@@ -59,6 +59,7 @@ module.exports = async function handler(req, res) {
     const appointment = await getAppointment(appointmentId);
     if (!appointment) return json(res, 404, { status: 'error', message: 'The appointment record was not found.' });
     const service = safeText(appointment.service || 'General Consultation', 120);
+    const xray = /x-?ray/i.test(service);
     const patientName = safeText(appointment.patient_name, 100);
     const patientEmail = safeText(appointment.email, 254).toLowerCase();
     const phone = safeText(appointment.phone, 18);
