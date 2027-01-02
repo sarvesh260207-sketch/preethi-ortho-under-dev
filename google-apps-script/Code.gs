@@ -12,6 +12,8 @@ const CLINIC_NAME = "Preethi Ortho and Diabetes Care";
 const CLINIC_ADDRESS =
   "77, Radha Nagar Main Rd, Srinivasapuram, Chromepet, Tambaram, Tamil Nadu 600044";
 const TIME_ZONE = "Asia/Kolkata";
+const SUPABASE_URL = "https://vrlwpzbnnmkrfzvkfswc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi";
 
 function doGet() {
   return jsonResponse({
@@ -109,14 +111,34 @@ function doPost(e) {
   }
 }
 
+function getClinicBookingSettings() {
+  var url = SUPABASE_URL + "/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1";
+  var response = UrlFetchApp.fetch(url, {
+    method: "get",
+    headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" },
+    muteHttpExceptions: true
+  });
+  if (response.getResponseCode() < 200 || response.getResponseCode() >= 300) {
+    throw new Error("Could not load the current clinic booking hours.");
+  }
+  var rows = JSON.parse(response.getContentText() || "[]");
+  if (!Array.isArray(rows) || !rows.length) throw new Error("Clinic booking hours are not configured.");
+  return rows[0];
+}
+
+function timeToMinutes(value) {
+  var match = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.exec(String(value || "").slice(0, 5));
+  return match ? Number(match[0].slice(0, 2)) * 60 + Number(match[0].slice(3, 5)) : -1;
+}
+
 function validateAppointment(a) {
   if (!a.name || a.name.length < 2 || !a.email || !a.phone || !a.date || !a.time) {
     throw new Error("Required appointment details are missing.");
   }
   if (!isValidEmail(a.email)) throw new Error("Invalid patient email address.");
-  if (!/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(a.phone)) throw new Error("Invalid Indian phone number.");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) throw new Error("Invalid appointment date.");
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)) throw new Error("Invalid appointment time.");
+  if (!/^(?:\\+?91[ -]?)?[6-9]\\d{9}$/.test(a.phone)) throw new Error("Invalid Indian phone number.");
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(a.date)) throw new Error("Invalid appointment date.");
+  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(a.time)) throw new Error("Invalid appointment time.");
 
   var parts = a.date.split("-").map(Number);
   var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
@@ -129,16 +151,19 @@ function validateAppointment(a) {
   var todayIndia = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
   if (a.date < todayIndia) throw new Error("Past dates cannot be booked.");
 
-  var timeParts = a.time.split(":").map(Number);
-  var minutes = timeParts[0] * 60 + timeParts[1];
+  var settings = getClinicBookingSettings();
+  var opening = timeToMinutes(settings.opens_at);
+  var closing = timeToMinutes(settings.closes_at);
+  var xrayOpening = timeToMinutes(settings.xray_opens_at);
+  var slotMinutes = Number(settings.slot_minutes) || 30;
   var isXray = /x-?ray/i.test(a.service);
-  var earliest = isXray ? 17 * 60 : 16 * 60;
-  var closing = 22 * 60;
+  var earliest = isXray ? Math.max(opening, xrayOpening) : opening;
+  var selected = timeToMinutes(a.time);
 
-  if (minutes < earliest || minutes >= closing || minutes % 30 !== 0) {
-    throw new Error(isXray
-      ? "Digital X-ray appointments are available from 5:00 PM to 9:30 PM."
-      : "Appointments are available from 4:00 PM to 9:30 PM.");
+  if (opening < 0 || closing <= opening || earliest < 0 ||
+      selected < earliest || selected + slotMinutes > closing ||
+      (selected - earliest) % slotMinutes !== 0) {
+    throw new Error("The selected appointment time is outside the current clinic booking hours.");
   }
 }
 
