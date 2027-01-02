@@ -98,12 +98,24 @@ function validEmail(value) { return /^\S+@\S+\.\S+$/.test(String(value || '')); 
 function encodedHeader(value) { return '=?UTF-8?B?' + Buffer.from(String(value), 'utf8').toString('base64') + '?='; }
 async function sendGmailMessage(accessToken, to, subject, body, replyTo) {
   if (!validEmail(to)) throw new Error('A recipient email address is invalid.');
+  const boundary = 'preethi_alt_' + crypto.randomBytes(12).toString('hex');
+  const plainBody = String(body);
+  const htmlEscape = value => value.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
+  const htmlBody = '<html><body style="margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.4;color:#222;">' +
+    '<div style="max-width:600px;margin:0 auto;">' +
+    htmlEscape(plainBody).split(/\\n{2,}/).map(paragraph => '<p style="margin:0 0 12px 0;">' + paragraph.replace(/\\n/g, '<br>') + '</p>').join('') +
+    '</div></body></html>';
   const headers = [
     'To: ' + safeText(to, 254), 'Subject: ' + encodedHeader(safeText(subject, 180)),
-    'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64'
+    'MIME-Version: 1.0', 'Content-Type: multipart/alternative; boundary="' + boundary + '"'
   ];
   if (replyTo && validEmail(replyTo)) headers.splice(1, 0, 'Reply-To: ' + safeText(replyTo, 254));
-  const mime = headers.join('\r\n') + '\r\n\r\n' + Buffer.from(String(body), 'utf8').toString('base64');
+  const mime = headers.join('\\r\\n') + '\\r\\n\\r\\n' +
+    '--' + boundary + '\\r\\nContent-Type: text/plain; charset=UTF-8\\r\\nContent-Transfer-Encoding: base64\\r\\n\\r\\n' +
+    Buffer.from(plainBody, 'utf8').toString('base64') + '\\r\\n' +
+    '--' + boundary + '\\r\\nContent-Type: text/html; charset=UTF-8\\r\\nContent-Transfer-Encoding: base64\\r\\n\\r\\n' +
+    Buffer.from(htmlBody, 'utf8').toString('base64') + '\\r\\n' +
+    '--' + boundary + '--';
   let response;
   try {
     response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
