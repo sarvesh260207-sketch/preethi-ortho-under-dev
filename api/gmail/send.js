@@ -45,10 +45,10 @@ module.exports = async function handler(req, res) {
     const notes = safeText(appointment.symptoms, 1000);
     const xray = /x-?ray/i.test(service);
     const parsedDate = new Date(date + 'T00:00:00Z');
-    const timeMatch = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time);
-    const dateValid = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+    const timeMatch = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
+    const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
       !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
-    const phoneValid = /^(?:\\+?91[ -]?)?[6-9]\\d{9}$/.test(phone);
+    const phoneValid = /^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(phone);
     const minutes = timeMatch ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : -1;
     const earliest = xray ? 17 * 60 : 16 * 60;
     if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
