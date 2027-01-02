@@ -89,8 +89,8 @@ module.exports = async function handler(req, res) {
     const patientSubject = (xray ? 'Digital X-ray Appointment Request Received — ' : 'Appointment Request Received — ') + CLINIC_NAME;
     const patientBody =
       'Dear ' + patientName + ',\n\nThank you for requesting ' +
-      (xray ? 'a Digital X-ray appointment' : 'an appointment') + ' with ' + CLINIC_NAME +
-      '. We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\n\n' +
+      (xray ? 'a Digital X-ray appointment' : 'an appointment') + ' with our clinic. ' +
+      'We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\n\n' +
       (xray ? 'DIGITAL X-RAY APPOINTMENT DETAILS\n' : 'APPOINTMENT DETAILS\n') +
       'Service: ' + service + '\nDate: ' + date + '\nTime: ' + time +
       '\n\nClinic address: ' + CLINIC_ADDRESS +
