@@ -40,8 +40,8 @@ label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,selec
 <div id="resetStepVerify" class="hidden"><label for="resetOtp">6-digit email OTP</label><input id="resetOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter verification code"><label for="newAdminPassword">New password</label><input id="newAdminPassword" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label for="confirmAdminPassword">Confirm new password</label><input id="confirmAdminPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter new password"><button type="button" class="primary full" id="verifyAndChangePassword">Verify OTP &amp; change password</button></div>
 <div id="resetStatus" class="reset-status" role="status"></div><div class="reset-actions"><button class="secondary" id="closePasswordReset" type="button">Close</button><button class="secondary hidden" id="resendResetOtp" type="button">Resend code</button></div></div></div>
 <script>
-const SUPABASE_URL='https://zplzwbhmjqaffqeruzzf.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_-NhrVTfo4NRUDCXNVIygQA_hZtUD6-P';
+const SUPABASE_URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi';
 const ADMIN_EMAIL='preethiod2026@gmail.com';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);let rows=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
