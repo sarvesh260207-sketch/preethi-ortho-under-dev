@@ -19,11 +19,11 @@ async function deliver(accessToken, appointmentId, type, to, subject, body, repl
   if (claim !== 'claimed') throw new Error('This email is already being processed. Please wait a moment and check again.');
   try {
     await sendGmailMessage(accessToken, to, subject, body, replyTo);
-    await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_success: true, p_error: null });
+    await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: 'sent', p_error: null });
     return true;
   } catch (error) {
     try {
-      await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_success: false, p_error: error.message });
+      await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: error.deliveryUnknown ? 'unknown' : 'failed', p_error: error.message });
     } catch (_) { console.error('Could not record Gmail delivery failure:', type); }
     throw error;
   }
