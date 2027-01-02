@@ -146,19 +146,23 @@ function validateAppointment(a) {
 }
 
 function sendClinicNotification(a) {
-  var subject = "New Appointment Request — " + a.name + " (" + a.service + ")";
+  var isXray = /x-?ray/i.test(a.service);
+  var subject = (isXray ? "Digital X-ray Appointment Request — " : "New Appointment Request — ") +
+    a.name + " (" + a.service + ")";
   var body =
-    "A new appointment has been saved through the clinic website.\n\n" +
-    "PATIENT DETAILS\n" +
-    "Name: " + a.name + "\n" +
-    "Email: " + a.email + "\n" +
-    "Phone: " + a.phone + "\n\n" +
-    "APPOINTMENT DETAILS\n" +
-    "Service: " + a.service + "\n" +
-    "Date: " + a.date + "\n" +
-    "Time: " + a.time + "\n" +
-    "Notes: " + (a.notes || "None provided") + "\n\n" +
-    "The appointment record was saved by the website to the clinic appointment system.\n\n" +
+    (isXray
+      ? "A new DIGITAL X-RAY appointment request has been saved through the clinic website.\\n\\n"
+      : "A new appointment has been saved through the clinic website.\\n\\n") +
+    "PATIENT DETAILS\\n" +
+    "Name: " + a.name + "\\n" +
+    "Email: " + a.email + "\\n" +
+    "Phone: " + a.phone + "\\n\\n" +
+    "APPOINTMENT DETAILS\\n" +
+    "Service: " + a.service + "\\n" +
+    "Date: " + a.date + "\\n" +
+    "Time: " + a.time + "\\n" +
+    "Notes: " + (a.notes || "None provided") + "\\n\\n" +
+    "The appointment record was saved by the website to the clinic appointment system.\\n\\n" +
     CLINIC_NAME;
 
   MailApp.sendEmail({
@@ -171,16 +175,20 @@ function sendClinicNotification(a) {
 }
 
 function sendPatientReceipt(a) {
-  var subject = "Appointment Request Received — " + CLINIC_NAME;
+  var isXray = /x-?ray/i.test(a.service);
+  var subject = (isXray ? "Digital X-ray Appointment Request Received — " : "Appointment Request Received — ") +
+    CLINIC_NAME;
   var body =
-    "Dear " + a.name + ",\n\n" +
-    "Thank you for requesting an appointment with " + CLINIC_NAME + ". We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\n\n" +
-    "APPOINTMENT DETAILS\n" +
-    "Service: " + a.service + "\n" +
-    "Date: " + a.date + "\n" +
-    "Time: " + a.time + "\n\n" +
-    "Clinic address: " + CLINIC_ADDRESS + "\n\n" +
-    "Regards,\nPatient Care Team\n" + CLINIC_NAME;
+    "Dear " + a.name + ",\\n\\n" +
+    "Thank you for requesting " + (isXray ? "a Digital X-ray appointment" : "an appointment") +
+    " with " + CLINIC_NAME + ". We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\\n\\n" +
+    (isXray ? "DIGITAL X-RAY APPOINTMENT DETAILS\\n" : "APPOINTMENT DETAILS\\n") +
+    "Service: " + a.service + "\\n" +
+    "Date: " + a.date + "\\n" +
+    "Time: " + a.time + "\\n\\n" +
+    "Clinic address: " + CLINIC_ADDRESS + "\\n\\n" +
+    "If you do not see this email, please check your Spam or Junk folder.\\n\\n" +
+    "Regards,\\nPatient Care Team\\n" + CLINIC_NAME;
 
   MailApp.sendEmail({
     to: a.email,
