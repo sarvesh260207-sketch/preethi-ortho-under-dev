@@ -7,7 +7,7 @@ module.exports = function handler(req, res) {
     url.searchParams.set('client_id', requiredEnv('GOOGLE_CLIENT_ID'));
     url.searchParams.set('redirect_uri', REDIRECT_URI);
     url.searchParams.set('response_type', 'code');
-    url.searchParams.set('scope', 'openid email https://www.googleapis.com/auth/gmail.send');
+    url.searchParams.set('scope', 'openid https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/gmail.send');
     url.searchParams.set('login_hint', 'preethiod2026@gmail.com');
     url.searchParams.set('access_type', 'offline');
     url.searchParams.set('prompt', 'consent');
