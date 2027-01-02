@@ -127,7 +127,7 @@ function getClinicBookingSettings() {
 }
 
 function timeToMinutes(value) {
-  var match = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.exec(String(value || "").slice(0, 5));
+  var match = /^(?:[01]\d|2[0-3]):[0-5]\d$/.exec(String(value || "").slice(0, 5));
   return match ? Number(match[0].slice(0, 2)) * 60 + Number(match[0].slice(3, 5)) : -1;
 }
 
@@ -136,9 +136,9 @@ function validateAppointment(a) {
     throw new Error("Required appointment details are missing.");
   }
   if (!isValidEmail(a.email)) throw new Error("Invalid patient email address.");
-  if (!/^(?:\\+?91[ -]?)?[6-9]\\d{9}$/.test(a.phone)) throw new Error("Invalid Indian phone number.");
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(a.date)) throw new Error("Invalid appointment date.");
-  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(a.time)) throw new Error("Invalid appointment time.");
+  if (!/^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(a.phone)) throw new Error("Invalid Indian phone number.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) throw new Error("Invalid appointment date.");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(a.time)) throw new Error("Invalid appointment time.");
 
   var parts = a.date.split("-").map(Number);
   var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
