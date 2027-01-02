@@ -1,4 +1,4 @@
-const { requiredEnv, REDIRECT_URI, verifyOAuthState, storeRefreshToken, getRefreshToken } = require('../../_lib/gmail');
+const { ADMIN_EMAIL, requiredEnv, REDIRECT_URI, verifyOAuthState, storeRefreshToken, getRefreshToken } = require('../../_lib/gmail');
 function page(res, status, heading, message) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -26,9 +26,20 @@ module.exports = async function handler(req, res) {
       console.error('Google OAuth code exchange failed:', tokens.error || response.status);
       return page(res, 502, 'Google connection failed', 'Google did not complete the authorization. Restart the connection and try again.');
     }
+    if (!tokens.id_token) return page(res, 403, 'Wrong Google account', 'Please connect using the clinic Gmail account only.');
+    const identityUrl = new URL('https://oauth2.googleapis.com/tokeninfo');
+    identityUrl.searchParams.set('id_token', tokens.id_token);
+    const identityResponse = await fetch(identityUrl.toString());
+    const identity = await identityResponse.json().catch(() => ({}));
+    if (!identityResponse.ok || identity.aud !== requiredEnv('GOOGLE_CLIENT_ID') ||
+        String(identity.email || '').toLowerCase() !== ADMIN_EMAIL ||
+        String(identity.email_verified) !== 'true') {
+      return page(res, 403, 'Wrong Google account', 'Please connect using the clinic Gmail account (' + ADMIN_EMAIL + ') only. No token was saved.');
+    }
+
     if (tokens.refresh_token) await storeRefreshToken(tokens.refresh_token);
     else if (!(await getRefreshToken())) return page(res, 502, 'Gmail connection incomplete', 'Google did not provide a reusable refresh token. Restart the connection and approve access again.');
-    return page(res, 200, 'Gmail connected successfully', 'The clinic Gmail account has been connected to the appointment email service. Its refresh token is encrypted before storage and is never displayed in this browser.');
+    return page(res, 200, 'Gmail connected successfully', 'The verified clinic Gmail account (' + ADMIN_EMAIL + ') has been connected to the appointment email service. Its refresh token is encrypted before storage and is never displayed in this browser.');
   } catch (error) {
     console.error('Gmail OAuth callback failed:', error.message);
     return page(res, 500, 'Gmail connection could not be saved', 'The secure connection could not be stored. Please retry or contact the site administrator.');
