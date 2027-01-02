@@ -4,6 +4,19 @@ const {
 } = require('../_lib/gmail');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+async function getBookingSettings() {
+  const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1';
+  const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
+  if (!response.ok) throw new Error('Clinic booking hours could not be loaded.');
+  const rows = await response.json();
+  if (!Array.isArray(rows) || !rows.length) throw new Error('Clinic booking hours are not configured.');
+  return rows[0];
+}
+function toMinutes(value) {
+  const match = /^(?:[01]\\d|2[0-3]):[0-5]\\d/.exec(String(value || '').slice(0, 5));
+  return match ? Number(match[0].slice(0, 2)) * 60 + Number(match[0].slice(3, 5)) : -1;
+}
 async function getAppointment(id) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
   const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/appointments?id=eq.' +
@@ -58,6 +71,7 @@ module.exports = async function handler(req, res) {
   try {
     const appointment = await getAppointment(appointmentId);
     if (!appointment) return json(res, 404, { status: 'error', message: 'The appointment record was not found.' });
+    const settings = await getBookingSettings();
     const patientName = safeText(appointment.patient_name, 100);
     const patientEmail = safeText(appointment.email, 254).toLowerCase();
     const phone = safeText(appointment.phone, 18);
@@ -72,9 +86,13 @@ module.exports = async function handler(req, res) {
       !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
     const phoneValid = /^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(phone);
     const minutes = timeMatch ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : -1;
-    const earliest = xray ? 17 * 60 : 16 * 60;
+    const opening = toMinutes(settings.opens_at);
+    const xrayOpening = toMinutes(settings.xray_opens_at);
+    const closing = toMinutes(settings.closes_at);
+    const slotMinutes = Number(settings.slot_minutes) || 30;
+    const earliest = xray ? Math.max(opening, xrayOpening) : opening;
     if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
-        minutes < earliest || minutes >= 22 * 60 || minutes % 30 !== 0) {
+        opening < 0 || closing <= opening || earliest < 0 || minutes < earliest || minutes + slotMinutes > closing || (minutes - earliest) % slotMinutes !== 0) {
       return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
     }
     const accessToken = await refreshAccessToken();
