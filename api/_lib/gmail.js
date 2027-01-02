@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://zplzwbhmjqaffqeruzzf.supabase.co';
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://vrlwpzbnnmkrfzvkfswc.supabase.co';
 const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'https://preethi-ortho-final.vercel.app/api/gmail/oauth/callback';
 const ADMIN_EMAIL = 'preethiod2026@gmail.com';
 const CLINIC_NAME = 'Preethi Ortho and Diabetes Care';
@@ -137,7 +137,7 @@ async function sendGmailMessage(accessToken, to, subject, body, replyTo) {
 }
 function allowedOrigin(origin) {
   if (!origin) return false;
-  const allowed = new Set(['https://preethi-ortho-final.vercel.app','https://preethi-ortho-under-dev-vesoratechofficial-3349.vercel.app','https://preethi-ortho-under-dev-git-main-vesoratechofficial-3349.vercel.app']);
+  const allowed = new Set(['https://preethi-ortho-final.vercel.app','https://preethi-ortho-under-dev.vercel.app','https://preethi-ortho-under-dev-vesoratechofficial-3349.vercel.app','https://preethi-ortho-under-dev-git-main-vesoratechofficial-3349.vercel.app']);
   if (process.env.VERCEL_URL) allowed.add('https://' + process.env.VERCEL_URL);
   if (process.env.NODE_ENV !== 'production') { allowed.add('http://localhost:3000'); allowed.add('http://127.0.0.1:3000'); }
   return allowed.has(origin);
