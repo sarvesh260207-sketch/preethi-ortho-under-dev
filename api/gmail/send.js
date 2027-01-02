@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
     const xrayOpening = toMinutes(settings.xray_opens_at);
     const closing = toMinutes(settings.closes_at);
     const slotMinutes = Number(settings.slot_minutes) || 30;
-    const earliest = xray ? (settings.service_override ? opening : Math.max(opening, xrayOpening)) : opening;
+    const earliest = opening;
     if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
         opening < 0 || closing <= opening || earliest < 0 || minutes < earliest || minutes + slotMinutes > closing || (minutes - earliest) % slotMinutes !== 0) {
       return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
