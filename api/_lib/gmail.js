@@ -103,14 +103,22 @@ async function sendGmailMessage(accessToken, to, subject, body, replyTo) {
   ];
   if (replyTo && validEmail(replyTo)) headers.splice(1, 0, 'Reply-To: ' + safeText(replyTo, 254));
   const mime = headers.join('\r\n') + '\r\n\r\n' + Buffer.from(String(body), 'utf8').toString('base64');
-  const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ raw: Buffer.from(mime, 'utf8').toString('base64url') })
-  });
+  let response;
+  try {
+    response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ raw: Buffer.from(mime, 'utf8').toString('base64url') })
+    });
+  } catch (networkError) {
+    networkError.deliveryUnknown = true;
+    throw networkError;
+  }
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result.id) {
     console.error('Gmail send failed:', response.status, result.error && result.error.status);
-    throw new Error('Gmail could not accept this notification. Please retry or contact the clinic.');
+    const sendError = new Error('Gmail could not accept this notification. Please retry or contact the clinic.');
+    if (response.status >= 500 || response.status === 408 || (response.ok && !result.id)) sendError.deliveryUnknown = true;
+    throw sendError;
   }
   return result.id;
 }
