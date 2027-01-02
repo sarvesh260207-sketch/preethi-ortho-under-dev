@@ -440,9 +440,11 @@ var loadLiveClinicSettings=async function(){clinicSettingsLoaded=false;refreshBo
 $('ss').addEventListener('change',refreshBookingTimeOptions);
 window.handleBooking=async function(e){
 e.preventDefault();
+var previouslySelectedTime=$('at').value;
 clinicSettingsPromise=loadLiveClinicSettings();
 await clinicSettingsPromise;
 refreshBookingTimeOptions();
+if(clinicSettingsLoaded&&previouslySelectedTime&&$('at').value!==previouslySelectedTime){alert('Clinic timings have changed. Please review the refreshed availability and select your preferred time again.');return;}
 if(!clinicSettingsLoaded){alert('Online booking is temporarily unavailable because the clinic schedule could not be loaded. Please refresh and try again, or contact the clinic.');return;}
 var form=$('af'),submit=form.querySelector('button[type="submit"]'),n=$('pn').value.trim(),email=$('pe').value.trim(),p=$('pp').value.trim();
 var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value,time:$('at').value,notes:$('nt').value.trim()};
