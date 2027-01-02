@@ -1,0 +1,78 @@
+const {
+  ADMIN_EMAIL, CLINIC_NAME, CLINIC_ADDRESS, requiredEnv, allowedOrigin, json,
+  supabaseRpc, refreshAccessToken, sendGmailMessage, safeText, validEmail
+} = require('./_lib/gmail');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+async function getAppointment(id) {
+  const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
+  const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/appointments?id=eq.' +
+    encodeURIComponent(id) + '&select=id,patient_name,email,phone,service,appointment_date,appointment_time,symptoms&limit=1';
+  const response = await fetch(url, { headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' } });
+  if (!response.ok) throw new Error('The saved appointment could not be verified.');
+  const rows = await response.json();
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+async function deliver(accessToken, appointmentId, type, to, subject, body, replyTo) {
+  const claim = await supabaseRpc('gmail_claim_delivery', { p_appointment_id: appointmentId, p_recipient_type: type });
+  if (claim === 'sent') return true;
+  if (claim !== 'claimed') throw new Error('This email is already being processed. Please wait a moment and check again.');
+  try {
+    await sendGmailMessage(accessToken, to, subject, body, replyTo);
+    await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_success: true, p_error: null });
+    return true;
+  } catch (error) {
+    try {
+      await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_success: false, p_error: error.message });
+    } catch (_) { console.error('Could not record Gmail delivery failure:', type); }
+    throw error;
+  }
+}
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { status: 'error', message: 'Method not allowed.' }); }
+  if (!allowedOrigin(req.headers.origin)) return json(res, 403, { status: 'error', message: 'Request origin not allowed.' });
+  const appointmentId = req.body && typeof req.body.appointmentId === 'string' ? req.body.appointmentId.trim() : '';
+  if (!UUID.test(appointmentId)) return json(res, 400, { status: 'error', message: 'Invalid appointment reference.' });
+  try {
+    const appointment = await getAppointment(appointmentId);
+    if (!appointment) return json(res, 404, { status: 'error', message: 'The appointment record was not found.' });
+    const patientName = safeText(appointment.patient_name, 100);
+    const patientEmail = safeText(appointment.email, 254).toLowerCase();
+    const phone = safeText(appointment.phone, 18);
+    const service = safeText(appointment.service || 'General Consultation', 120);
+    const date = safeText(appointment.appointment_date, 10);
+    const time = safeText(appointment.appointment_time, 5);
+    const notes = safeText(appointment.symptoms, 1000);
+    if (!patientName || !validEmail(patientEmail) || !date || !time) return json(res, 422, { status: 'error', message: 'The saved appointment is missing required email details.' });
+    const accessToken = await refreshAccessToken();
+    const xray = /x-?ray/i.test(service);
+    const clinicSubject = (xray ? 'Digital X-ray Appointment Request — ' : 'New Appointment Request — ') + patientName + ' (' + service + ')';
+    const clinicBody =
+      (xray ? 'A new DIGITAL X-RAY appointment request' : 'A new appointment') +
+      ' has been saved through the clinic website.\n\nPATIENT DETAILS\nName: ' + patientName +
+      '\nEmail: ' + patientEmail + '\nPhone: ' + phone +
+      '\n\nAPPOINTMENT DETAILS\nService: ' + service + '\nDate: ' + date +
+      '\nTime: ' + time + '\nNotes: ' + (notes || 'None provided') +
+      '\n\nThe appointment record is saved in the clinic appointment system.\n\n' + CLINIC_NAME;
+    const patientSubject = (xray ? 'Digital X-ray Appointment Request Received — ' : 'Appointment Request Received — ') + CLINIC_NAME;
+    const patientBody =
+      'Dear ' + patientName + ',\n\nThank you for requesting ' +
+      (xray ? 'a Digital X-ray appointment' : 'an appointment') + ' with ' + CLINIC_NAME +
+      '. We have received and recorded your request. The clinic team will contact you if any further confirmation is needed.\n\n' +
+      (xray ? 'DIGITAL X-RAY APPOINTMENT DETAILS\n' : 'APPOINTMENT DETAILS\n') +
+      'Service: ' + service + '\nDate: ' + date + '\nTime: ' + time +
+      '\n\nClinic address: ' + CLINIC_ADDRESS +
+      '\n\nIf you do not see this email, please check your Spam or Junk folder.\n\nRegards,\nPatient Care Team\n' + CLINIC_NAME;
+    const outcomes = { clinicSent: false, patientSent: false };
+    const errors = [];
+    try { outcomes.clinicSent = await deliver(accessToken, appointmentId, 'clinic', ADMIN_EMAIL, clinicSubject, clinicBody, patientEmail); }
+    catch (error) { errors.push('Clinic notification: ' + error.message); }
+    try { outcomes.patientSent = await deliver(accessToken, appointmentId, 'patient', patientEmail, patientSubject, patientBody, ADMIN_EMAIL); }
+    catch (error) { errors.push('Patient receipt: ' + error.message); }
+    if (outcomes.clinicSent && outcomes.patientSent) return json(res, 200, { status: 'success', ...outcomes, message: 'Both appointment emails were accepted by Gmail.' });
+    return json(res, 502, { status: 'error', ...outcomes, message: errors.join(' ') || 'One or more appointment emails could not be sent.' });
+  } catch (error) {
+    console.error('Appointment Gmail delivery failed:', error.message);
+    return json(res, 503, { status: 'error', message: error.message || 'Email service temporarily unavailable.' });
+  }
+};
