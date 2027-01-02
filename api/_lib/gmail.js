@@ -92,9 +92,9 @@ async function refreshAccessToken() {
   return data.access_token;
 }
 function safeText(value, maxLength) {
-  return String(value == null ? '' : value).replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, maxLength);
+  return String(value == null ? '' : value).replace(/[\r\n\t]+/g, ' ').trim().slice(0, maxLength);
 }
-function validEmail(value) { return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(value || '')); }
+function validEmail(value) { return /^\S+@\S+\.\S+$/.test(String(value || '')); }
 function encodedHeader(value) { return '=?UTF-8?B?' + Buffer.from(String(value), 'utf8').toString('base64') + '?='; }
 async function sendGmailMessage(accessToken, to, subject, body, replyTo) {
   if (!validEmail(to)) throw new Error('A recipient email address is invalid.');
@@ -103,7 +103,7 @@ async function sendGmailMessage(accessToken, to, subject, body, replyTo) {
     'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64'
   ];
   if (replyTo && validEmail(replyTo)) headers.splice(1, 0, 'Reply-To: ' + safeText(replyTo, 254));
-  const mime = headers.join('\\r\\n') + '\\r\\n\\r\\n' + Buffer.from(String(body), 'utf8').toString('base64');
+  const mime = headers.join('\r\n') + '\r\n\r\n' + Buffer.from(String(body), 'utf8').toString('base64');
   let response;
   try {
     response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
