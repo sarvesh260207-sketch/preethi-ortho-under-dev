@@ -1,67 +1,128 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clinic Timings | Preethi Ortho & Diabetes Care</title><meta name="robots" content="noindex,nofollow">
+<title>Update Clinic Timings | Preethi Ortho & Diabetes Care</title>
+<meta name="robots" content="noindex,nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#142b49;--muted:#718198;--blue:#235ca8;--line:#e7edf5;--bg:#f5f8fc;--green:#17845d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select{font:inherit}.wrap{max-width:760px;margin:50px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:800;margin-bottom:7px}h1,h2{font-family:Manrope;margin:0;letter-spacing:-.7px}h1{font-size:29px}.muted{color:var(--muted);line-height:1.6}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:18px;box-shadow:0 16px 45px rgba(25,55,92,.07)}label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,select{width:100%;padding:13px 14px;border:1px solid #dce5f0;border-radius:11px;background:#fff;color:var(--ink)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.primary,.back{display:inline-block;border:0;border-radius:11px;padding:13px 18px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:linear-gradient(110deg,#204f91,#3478c7);color:white}.back{background:#fff;border:1px solid var(--line);color:var(--ink)}.primary:disabled{opacity:.6}.status{min-height:20px;font-size:13px;font-weight:700;margin-top:14px;padding:12px 14px;border-radius:10px;background:#f2f5f9;color:var(--muted)}.status.ok{background:#eaf7f1;color:#14734f}.status.bad{background:#fff0ef;color:#b42318}.status.loading{display:flex;align-items:center;gap:5px;color:#315b8c}.status-dots{display:inline-flex;gap:2px;min-width:18px}.status-dots i{font-style:normal;opacity:.15;transition:opacity .08s}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}@media(max-width:560px){.wrap{margin:25px auto}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:19px}}
-</style></head><body><main class="wrap">
-<header class="top"><div><div class="eyebrow">Owner settings</div><h1>Clinic timings</h1><p class="muted">Manage the booking hours shown to patients.</p></div><a class="back" href="/admin">← Back to appointments</a></header>
-<section class="card"><h2>Choose what to update</h2><p class="muted">Apply one timing to every service, including Digital X-ray, or set a separate schedule for an individual non-X-ray service.</p>
-<label for="scope">Apply timings to</label><select id="scope"><option value="all">All services</option><option value="Orthopaedics">Orthopaedics</option><option value="General Check-ups">General check-ups</option><option value="Diabetes care">Diabetes care</option><option value="Pharmacy services">Pharmacy services</option></select>
-<div class="grid"><div><label for="opens">Opening time</label><input id="opens" type="time" required></div><div><label for="closes">Closing time</label><input id="closes" type="time" required></div></div>
-<p class="note" id="scopeNote">All services, including Digital X-ray, will follow the main clinic timings.</p>
-<button class="primary" id="save" type="button" style="margin-top:20px">Save clinic timings</button><div class="status" id="status" role="status" aria-live="polite">Clinic settings will appear here.</div></section>
+:root{--ink:#142b49;--muted:#718198;--blue:#235ca8;--line:#e7edf5;--bg:#f5f8fc;--green:#17845d;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select{font:inherit}
+.wrap{max-width:850px;margin:38px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.eyebrow{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:800;margin-bottom:7px}h1,h2{font-family:Manrope;margin:0;letter-spacing:-.7px}h1{font-size:29px}h2{font-size:18px}
+.muted{color:var(--muted);line-height:1.6}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;margin-top:16px;box-shadow:0 16px 45px rgba(25,55,92,.06)}
+label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,select{width:100%;padding:13px 14px;border:1px solid #dce5f0;border-radius:11px;background:#fff;color:var(--ink)}input:disabled,select:disabled{background:#f5f7fa;color:#74839a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.primary,.back,.retry{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:12px 18px;font-weight:700;text-decoration:none;cursor:pointer}
+.primary{background:linear-gradient(110deg,#204f91,#3478c7);color:white}.back,.retry{background:#fff;border:1px solid var(--line);color:var(--ink)}.primary:disabled{opacity:.55;cursor:not-allowed}
+.current{padding:13px 15px;border-radius:12px;background:#f2f6fc;margin-top:14px;color:#385777;line-height:1.55}.current strong{color:#1e477a}
+.status{min-height:20px;font-size:13px;font-weight:650;margin-top:14px;padding:12px 14px;border-radius:10px;background:#f2f5f9;color:var(--muted);line-height:1.5}
+.status.ok{background:#eaf7f1;color:#14734f}.status.bad{background:#fff0ef;color:var(--red)}.status.loading{display:flex;align-items:center;gap:5px;color:#315b8c}
+.status-dots{display:inline-flex;gap:2px;min-width:18px}.status-dots i{font-style:normal;opacity:.15}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:10px}
+.hidden{display:none!important}.subheading{margin-top:5px}
+@media(max-width:560px){.wrap{margin:22px auto}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:19px}h1{font-size:25px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div><div class="eyebrow">Owner settings</div><h1>Update clinic timings</h1><p class="muted">Manage the live booking hours used by the clinic website.</p></div><a class="back" href="/admin">← Back to appointments</a></header>
 
-</main><script>
+<section class="card">
+<div class="eyebrow">Current database schedule</div><h2>Clinic-wide operating hours</h2>
+<p class="muted subheading">These are the latest values fetched from Supabase. Service schedules must remain inside this window.</p>
+<div class="current" id="baseSummary">Clinic timings have not been fetched yet.</div>
+<div class="grid"><div><label for="clinicOpens">Opening time</label><input id="clinicOpens" type="time" disabled required></div><div><label for="clinicCloses">Closing time</label><input id="clinicCloses" type="time" disabled required></div></div>
+<div class="actions"><button class="primary" id="saveClinic" disabled>Save clinic timings</button></div>
+<div class="status" id="clinicStatus" role="status" aria-live="polite">Waiting to fetch current clinic timings.</div>
+</section>
+
+<section class="card">
+<div class="eyebrow">Individual service schedule</div><h2>Service timings</h2>
+<p class="muted subheading">Choose a service to fetch its current saved schedule. Services without an individual schedule inherit clinic-wide hours.</p>
+<label for="service">Select service</label>
+<select id="service" disabled>
+<option value="Orthopaedics">Orthopaedics</option>
+<option value="General Check-ups">General Check-ups</option>
+<option value="Diabetes care">Diabetes Care</option>
+<option value="Digital X-ray">Digital X-ray</option>
+<option value="Pharmacy services">Pharmacy</option>
+</select>
+<div class="current" id="serviceSummary">Select a service after the current schedule has loaded.</div>
+<div class="grid"><div><label for="serviceOpens">Opening time</label><input id="serviceOpens" type="time" disabled required></div><div><label for="serviceCloses">Closing time</label><input id="serviceCloses" type="time" disabled required></div></div>
+<div class="actions"><button class="primary" id="saveService" disabled>Save service timings</button></div>
+<div class="status" id="serviceStatus" role="status" aria-live="polite">Waiting for service selection.</div>
+</section>
+<div class="actions"><button class="retry hidden" id="retry">Retry fetching current timings</button></div>
+</main>
+<script>
+(function(){
+'use strict';
 const $=id=>document.getElementById(id);
-const URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co',KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi',ADMIN='preethiod2026@gmail.com';
-if(!window.supabase?.createClient){$('status').className='status bad';$('status').textContent='Could not load the secure settings connection. Please check your internet connection and refresh.';throw new Error('Supabase client library did not load from either CDN.')}
-const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let base=null,overrides={},dotTimer=null,dotStep=0,saving=false;
-const services=['Orthopaedics','General Check-ups','Diabetes care','Digital X-ray','Pharmacy services'];
-const mins=v=>{const p=String(v||'').slice(0,5).split(':').map(Number);return p.length===2?p[0]*60+p[1]:-1};
-function stopLoading(){if(dotTimer!==null){clearInterval(dotTimer);dotTimer=null}dotStep=0}function setStatus(kind,message){stopLoading();const el=$('status');el.className='status'+(kind?' '+kind:'');el.textContent=message}function setLoading(message){stopLoading();const el=$('status');el.className='status loading';el.replaceChildren(document.createTextNode(message+' '));const dots=document.createElement('span');dots.className='status-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const dot=document.createElement('i');dot.textContent='.';dots.appendChild(dot)}el.appendChild(dots);const nodes=[...dots.children];dotTimer=setInterval(()=>{nodes.forEach((node,i)=>{node.style.opacity=i===dotStep? '1':'.15'});dotStep=(dotStep+1)%3},180);nodes.forEach((node,i)=>node.style.opacity=i===0?'1':'.15')}
-async function withTimeout(promise,message){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),12000)})])}finally{clearTimeout(timer)}}
-async function authorised(){const {data,error}=await db.auth.getUser();if(error||data.user?.email?.toLowerCase()!==ADMIN){location.href='/admin';return false}return true}
-async function load(){try{$('status').className='status';$('status').textContent='Checking admin access…';if(!await withTimeout(authorised(),'Admin session check timed out. Please sign in again and refresh.'))return;$('status').className='status';$('status').textContent='Loading common clinic timings…';const b=await withTimeout(db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single(),'Clinic settings request timed out. Check your connection and refresh.');if(b.error)throw b.error;if(!b.data)throw new Error('The clinic settings row was not found.');base=b.data;$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the main clinic timings.';validateInputs(false);$('status').className='status';$('status').textContent='Common clinic timings loaded. Select a service only when you want to fetch its timings.'}catch(err){console.error('Clinic timings load failed:',err);$('status').className='status bad';$('status').textContent='Could not load clinic timings. '+(err?.message||'Please refresh and try again.');$('save').disabled=true}}
-let selectionRequest=0;
-async function showSelected(){const key=$('scope').value;if(!base||saving)return;const requestId=++selectionRequest;if(key==='all'){stopLoading();$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the timings set here.';validateInputs(false);setStatus('','Common clinic timings ready. No service fetch is running.');return}setLoading('Fetching '+key+' timings');$('save').disabled=true;$('opens').value='';$('closes').value='';$('opens').disabled=true;$('closes').disabled=true;try{const result=await withTimeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at').eq('service',key).maybeSingle(),'Fetching '+key+' timings timed out. Please try selecting the service again.');if(requestId!==selectionRequest||$('scope').value!==key)return;if(result.error)throw result.error;const chosen=result.data||base;if(result.data)overrides[key]=result.data;else delete overrides[key];$('opens').value=String(chosen.opens_at).slice(0,5);$('closes').value=String(chosen.closes_at).slice(0,5);$('opens').disabled=false;$('closes').disabled=false;$('scopeNote').textContent=result.data?'Only '+key+' is changed. The individual timings saved for this service are shown below.':'This service currently follows the main clinic timings. You can set different timings here.';validateInputs(false);setStatus('',result.data?key+' timings fetched from the booking settings and displayed in the edit fields.':'No individual override exists for '+key+'. Current booking website hours are displayed in the edit fields.')}catch(err){if(requestId!==selectionRequest)return;console.error('Service timings fetch failed:',err);$('opens').disabled=true;$('closes').disabled=true;setStatus('bad','NO — Could not fetch '+key+' timings. '+(err?.message||'Please try again.'))}}
-function validateInputs(showStatus=true){const opens=$('opens').value,closes=$('closes').value;let message='';$('closes').min=opens||'';$('opens').max=closes||'';const openMinutes=mins(opens),closeMinutes=mins(closes);if(!opens||!closes||openMinutes<0||closeMinutes<0||openMinutes>=1440||closeMinutes>=1440||closeMinutes<=openMinutes)message='NO — Invalid timings. Closing time must be later than opening time on the same day.';$('opens').setCustomValidity(message?'Please choose a valid opening time.':'');$('closes').setCustomValidity(message?'Closing time must be later than opening time.':'');$('save').disabled=!!message||!base;if(showStatus){$('status').className=message?'status bad':'status';$('status').textContent=message||'Timings are valid. You can save.'}return !message}
-
-$('scope').addEventListener('change',()=>{if(!saving)showSelected()});['opens','closes'].forEach(id=>$(id).addEventListener('input',()=>validateInputs(true)));
-$('save').addEventListener('click',async()=>{
-const status=$('status'),btn=$('save');if(saving)return;saving=true;btn.disabled=true;setLoading('Checking access');
-try{
-if(!await authorised())return;
-const key=$('scope').value,opens=$('opens').value,closes=$('closes').value;
-if(!validateInputs(true)){status.textContent='NO — Changes not saved. Closing time must be later than opening time.';return}
-btn.disabled=true;btn.textContent='Saving…';setLoading('Saving changes and verifying');
-if(key==='all'){
-const result=await db.from('clinic_booking_settings').update({opens_at:opens,closes_at:closes,xray_opens_at:opens,updated_at:new Date().toISOString()}).eq('id',1).select('id,opens_at,closes_at,xray_opens_at').maybeSingle();
-if(result.error)throw result.error;
-if(!result.data)throw new Error('No settings row was updated. Check owner permissions.');
-const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','').select('service');
-if(cleared.error)throw cleared.error;
-const check=await db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single();
-if(check.error)throw check.error;
-if(String(check.data.opens_at).slice(0,5)!==opens||String(check.data.closes_at).slice(0,5)!==closes||String(check.data.xray_opens_at).slice(0,5)!==opens)throw new Error('Saved values could not be confirmed on reload.');
-const remaining=await db.from('clinic_service_booking_settings').select('service');
-if(remaining.error)throw remaining.error;
-if((remaining.data||[]).length)throw new Error('Default hours saved, but some service overrides could not be cleared.');
-base=check.data;overrides={};
-}else{
-const result=await db.from('clinic_service_booking_settings').upsert({service:key,opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()},{onConflict:'service'}).select('service,opens_at,closes_at').single();
-if(result.error)throw result.error;
-if(!result.data||result.data.service!==key||String(result.data.opens_at).slice(0,5)!==opens||String(result.data.closes_at).slice(0,5)!==closes)throw new Error('The database did not confirm the requested service timings.');
-overrides[key]=result.data;
-}
-status.className='status ok';status.textContent='YES — Changes saved and verified. '+(key==='all'?'All services, including Digital X-ray, now use '+opens+'–'+closes+'.':'Only '+key+' now uses '+opens+'–'+closes+'.');
-}catch(err){console.error('Clinic timings save failed:',err);status.className='status bad';status.textContent='NO — Changes were not confirmed as saved. '+(err?.message||'Please try again.')}
-finally{stopLoading();saving=false;btn.textContent='Save clinic timings';if($('opens').disabled||$('closes').disabled){btn.disabled=true}else{validateInputs(false)}}
-});
-
-load();
-</script></body></html>
+const SUPABASE_URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co';
+const SUPABASE_KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi';
+const ADMIN_EMAIL='preethiod2026@gmail.com';
+const SERVICES=['Orthopaedics','General Check-ups','Diabetes care','Digital X-ray','Pharmacy services'];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let base=null,serviceRows={},selectedServiceRow=null,requestId=0,saving=false,dotTimer=null,dotStep=0,loaded=false;
+function stopDots(){if(dotTimer!==null){clearInterval(dotTimer);dotTimer=null}dotStep=0}
+function status(id,kind,message){stopDots();const el=$(id);el.className='status'+(kind?' '+kind:'');el.textContent=message}
+function loading(id,message){stopDots();const el=$(id);el.className='status loading';el.replaceChildren(document.createTextNode(message+' '));const dots=document.createElement('span');dots.className='status-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const d=document.createElement('i');d.textContent='.';dots.appendChild(d)}el.appendChild(dots);const nodes=[...dots.children];nodes.forEach((n,i)=>n.style.opacity=i===0?'1':'.15');dotTimer=setInterval(()=>{nodes.forEach((n,i)=>n.style.opacity=i===dotStep?'1':'.15');dotStep=(dotStep+1)%3},180)}
+async function timeout(promise,message){let t;try{return await Promise.race([promise,new Promise((_,reject)=>t=setTimeout(()=>reject(new Error(message)),15000))])}finally{clearTimeout(t)}}
+async function authorised(){const {data,error}=await timeout(db.auth.getUser(),'Admin session check timed out. Please sign in again.');if(error||data.user?.email?.toLowerCase()!==ADMIN_EMAIL){location.href='/admin';return false}return true}
+function minutes(v){if(typeof v!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.slice(0,5)))return -1;const p=v.slice(0,5).split(':').map(Number);return p[0]*60+p[1]}
+function time(v){return String(v||'').slice(0,5)}
+function label(v){const m=minutes(v);if(m<0)return 'Invalid time';return new Date(2000,0,1,Math.floor(m/60),m%60).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})}
+function enableBase(on){$('clinicOpens').disabled=!on;$('clinicCloses').disabled=!on;$('saveClinic').disabled=!on}
+function enableService(on){$('serviceOpens').disabled=!on;$('serviceCloses').disabled=!on;$('saveService').disabled=!on}
+function setBaseFields(){if(!base)return;$('clinicOpens').value=time(base.opens_at);$('clinicCloses').value=time(base.closes_at);$('baseSummary').innerHTML='<strong>Fetched from database:</strong> '+label(base.opens_at)+' – '+label(base.closes_at)+' · Last updated '+new Date(base.updated_at).toLocaleString('en-IN')}
+function validatePair(open,close,scope){const a=minutes(open),b=minutes(close);if(a<0||b<0)return 'Enter valid opening and closing times.';if(b<=a)return 'Closing time must be later than opening time.';if(scope==='service'){const baseOpen=minutes(base.opens_at),baseClose=minutes(base.closes_at);if(a<baseOpen||b>baseClose)return 'Service timings must remain within clinic-wide hours ('+label(base.opens_at)+'–'+label(base.closes_at)+').';if($('service').value==='Digital X-ray'&&a<minutes(base.xray_opens_at))return 'Digital X-ray cannot open before '+label(base.xray_opens_at)+'.'}return ''}
+function validateClinic(){const msg=validatePair($('clinicOpens').value,$('clinicCloses').value,'clinic');if(msg){status('clinicStatus','bad',msg);$('saveClinic').disabled=true;return false}
+const nextOpen=minutes($('clinicOpens').value),nextClose=minutes($('clinicCloses').value),conflicts=Object.values(serviceRows).filter(r=>minutes(r.opens_at)<nextOpen||minutes(r.closes_at)>nextClose||(r.service.toLowerCase().includes('x-ray')&&minutes(r.opens_at)<nextOpen));
+if(conflicts.length){const names=conflicts.map(r=>r.service+' ('+label(r.opens_at)+'–'+label(r.closes_at)+')').join(', ');status('clinicStatus','bad','Cannot save: these saved service schedules would fall outside the new clinic hours: '+names+'. Correct those service schedules first.');$('saveClinic').disabled=true;return false}
+$('saveClinic').disabled=!loaded||saving;return true}
+function validateService(){if(!base||!loaded)return false;const msg=validatePair($('serviceOpens').value,$('serviceCloses').value,'service');if(msg){status('serviceStatus','bad',msg);$('saveService').disabled=true;return false}$('saveService').disabled=saving;return true}
+async function fetchBaseAndAll(){if(!await authorised())return false;loading('clinicStatus','Fetching current clinic timings');loading('serviceStatus','Fetching configured service timings');enableBase(false);enableService(false);$('service').disabled=true;$('retry').classList.add('hidden');
+const [b,s]=await Promise.all([
+ timeout(db.from('clinic_booking_settings').select('id,opens_at,closes_at,xray_opens_at,slot_minutes,updated_at').eq('id',1).single(),'Clinic timings request timed out.'),
+ timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').order('service'),'Service timings request timed out.')
+]);
+if(b.error)throw b.error;if(s.error)throw s.error;if(!b.data)throw new Error('The clinic-wide settings row is missing.');
+base=b.data;serviceRows=Object.fromEntries((s.data||[]).map(r=>[r.service,r]));loaded=true;setBaseFields();enableBase(true);$('service').disabled=false;status('clinicStatus','ok','Clinic-wide timings fetched successfully.');await fetchSelectedService();return true}
+async function fetchSelectedService(){if(!base||saving)return;const key=$('service').value,id=++requestId;loading('serviceStatus','Fetching '+key+' timings');enableService(false);$('serviceSummary').textContent='Fetching the latest saved schedule for '+key+'…';$('serviceOpens').value='';$('serviceCloses').value='';
+try{const result=await timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').eq('service',key).maybeSingle(),'Fetching '+key+' timings timed out.');if(id!==requestId||key!==$('service').value)return;if(result.error)throw result.error;selectedServiceRow=result.data||null;
+const open=selectedServiceRow?selectedServiceRow.opens_at:(key==='Digital X-ray'?base.xray_opens_at:base.opens_at),close=selectedServiceRow?selectedServiceRow.closes_at:base.closes_at;
+$('serviceOpens').value=time(open);$('serviceCloses').value=time(close);enableService(true);
+$('serviceSummary').innerHTML=selectedServiceRow?'<strong>Custom schedule saved for '+key+':</strong> '+label(open)+' – '+label(close)+' · Last updated '+new Date(selectedServiceRow.updated_at).toLocaleString('en-IN'):'<strong>This service uses the clinic-wide operating hours.</strong> '+label(open)+' – '+label(close)+(key==='Digital X-ray'?' (clinic X-ray opening time applies).':'')+' No individual service schedule is saved.';
+status('serviceStatus','ok',selectedServiceRow?'Actual saved '+key+' timings loaded into the edit fields.':'No individual schedule exists. The current inherited clinic schedule is shown in the edit fields.');
+}catch(err){if(id!==requestId)return;enableService(false);$('serviceSummary').textContent='The service schedule could not be loaded.';status('serviceStatus','bad','Unable to fetch '+key+' timings. '+(err.message||'Please retry.'))}}
+async function save(scope){if(saving||!loaded||!base)return;const isAll=scope==='all';const statusId=isAll?'clinicStatus':'serviceStatus',open=$(isAll?'clinicOpens':'serviceOpens').value,close=$(isAll?'clinicCloses':'serviceCloses').value,key=isAll?'all':$('service').value;
+const validation=validatePair(open,close,isAll?'clinic':'service');if(validation){status(statusId,'bad',validation);return}
+if(isAll&&!validateClinic())return;if(!isAll&&!validateService())return;
+saving=true;$('saveClinic').disabled=true;$('saveService').disabled=true;$('service').disabled=true;loading(statusId,isAll?'Saving clinic timings':'Saving '+key+' timings');
+try{if(!await authorised())return;
+const {data,error}=await timeout(db.rpc('save_clinic_booking_timing',{p_scope:key,p_opens_at:open,p_closes_at:close,p_expected_base_updated_at:base.updated_at,p_expected_service_updated_at:isAll?null:(selectedServiceRow?.updated_at||null)}),'Saving timings timed out.');if(error)throw error;if(!data||data.scope!==key)throw new Error('The database did not confirm the requested update.');
+const [freshBase,freshService]=await Promise.all([
+timeout(db.from('clinic_booking_settings').select('id,opens_at,closes_at,xray_opens_at,slot_minutes,updated_at').eq('id',1).single(),'Verifying clinic timings timed out.'),
+timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').order('service'),'Verifying service timings timed out.')
+]);if(freshBase.error)throw freshBase.error;if(freshService.error)throw freshService.error;
+if(isAll){if(time(freshBase.data.opens_at)!==open||time(freshBase.data.closes_at)!==close||time(freshBase.data.xray_opens_at)!==open)throw new Error('Saved clinic timings did not match the submitted values after refetch.')}
+else{const saved=(freshService.data||[]).find(r=>r.service===key);if(!saved||time(saved.opens_at)!==open||time(saved.closes_at)!==close)throw new Error('Saved '+key+' timings did not match the submitted values after refetch.')}
+base=freshBase.data;serviceRows=Object.fromEntries((freshService.data||[]).map(r=>[r.service,r]));setBaseFields();
+if(!isAll){const result=await timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').eq('service',key).maybeSingle(),'Refreshing selected service timed out.');if(result.error)throw result.error;selectedServiceRow=result.data}else{selectedServiceRow=null}
+const finalOpen=isAll?base.opens_at:(selectedServiceRow?.opens_at||(key==='Digital X-ray'?base.xray_opens_at:base.opens_at)),finalClose=isAll?base.closes_at:(selectedServiceRow?.closes_at||base.closes_at);
+if(time(finalOpen)!==open||time(finalClose)!==close)throw new Error('The editor could not confirm the final displayed values.');
+if(isAll){$('clinicOpens').value=time(base.opens_at);$('clinicCloses').value=time(base.closes_at);status(statusId,'ok','Clinic timings updated successfully. Database values were refetched and verified.')}
+else{$('serviceOpens').value=time(finalOpen);$('serviceCloses').value=time(finalClose);$('serviceSummary').innerHTML='<strong>Custom schedule saved for '+key+':</strong> '+label(finalOpen)+' – '+label(finalClose+'')+' · Verified from database.';status(statusId,'ok',key+' timings updated successfully. Database values were refetched and verified.')}
+}catch(err){console.error('Timing save failed:',err);status(statusId,'bad','Unable to save '+(isAll?'clinic':key)+' timings. The database rejected or did not confirm the change. '+(err.message||'Please try again.'))}
+finally{stopDots();saving=false;$('service').disabled=false;enableBase(true);enableService(true);validateClinic();validateService()}}
+$('service').addEventListener('change',()=>{if(!saving)fetchSelectedService()});
+['clinicOpens','clinicCloses'].forEach(id=>$(id).addEventListener('input',()=>{if(loaded)validateClinic()}));
+['serviceOpens','serviceCloses'].forEach(id=>$(id).addEventListener('input',()=>{if(loaded)validateService()}));
+$('saveClinic').addEventListener('click',()=>save('all'));$('saveService').addEventListener('click',()=>save('service'));
+$('retry').addEventListener('click',async()=>{try{await fetchBaseAndAll();$('retry').classList.add('hidden')}catch(err){status('clinicStatus','bad','Unable to fetch current timings. '+(err.message||'Please try again.'));$('retry').classList.remove('hidden')}});
+(async()=>{try{await fetchBaseAndAll()}catch(err){console.error('Initial clinic schedule fetch failed:',err);loaded=false;enableBase(false);enableService(false);$('service').disabled=true;status('clinicStatus','bad','Unable to fetch current timings. '+(err.message||'Please retry.'));status('serviceStatus','bad','Service timings are unavailable until the clinic schedule is loaded.');$('retry').classList.remove('hidden')}})();
+})();
+</script>
+</body></html>
