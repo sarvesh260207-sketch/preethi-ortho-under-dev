@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#142b49;--muted:#718198;--blue:#235ca8;--line:#e7edf5;--bg:#f5f8fc;--green:#17845d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select{font:inherit}.wrap{max-width:760px;margin:50px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:800;margin-bottom:7px}h1,h2{font-family:Manrope;margin:0;letter-spacing:-.7px}h1{font-size:29px}.muted{color:var(--muted);line-height:1.6}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:18px;box-shadow:0 16px 45px rgba(25,55,92,.07)}label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,select{width:100%;padding:13px 14px;border:1px solid #dce5f0;border-radius:11px;background:#fff;color:var(--ink)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.primary,.back{display:inline-block;border:0;border-radius:11px;padding:13px 18px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:linear-gradient(110deg,#204f91,#3478c7);color:white}.back{background:#fff;border:1px solid var(--line);color:var(--ink)}.primary:disabled{opacity:.6}.status{min-height:20px;font-size:12px;margin-top:14px;color:var(--muted)}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}@media(max-width:560px){.wrap{margin:25px auto}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:19px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select{font:inherit}.wrap{max-width:760px;margin:50px auto;padding:0 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}.eyebrow{color:var(--blue);font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:800;margin-bottom:7px}h1,h2{font-family:Manrope;margin:0;letter-spacing:-.7px}h1{font-size:29px}.muted{color:var(--muted);line-height:1.6}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:18px;box-shadow:0 16px 45px rgba(25,55,92,.07)}label{display:block;font-weight:700;font-size:12px;margin:15px 0 7px}input,select{width:100%;padding:13px 14px;border:1px solid #dce5f0;border-radius:11px;background:#fff;color:var(--ink)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.primary,.back{display:inline-block;border:0;border-radius:11px;padding:13px 18px;font-weight:700;text-decoration:none;cursor:pointer}.primary{background:linear-gradient(110deg,#204f91,#3478c7);color:white}.back{background:#fff;border:1px solid var(--line);color:var(--ink)}.primary:disabled{opacity:.6}.status{min-height:20px;font-size:13px;font-weight:700;margin-top:14px;padding:12px 14px;border-radius:10px;background:#f2f5f9;color:var(--muted)}.status.ok{background:#eaf7f1;color:#14734f}.status.bad{background:#fff0ef;color:#b42318}.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}@media(max-width:560px){.wrap{margin:25px auto}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.card{padding:19px}}
 </style></head><body><main class="wrap">
 <header class="top"><div><div class="eyebrow">Owner settings</div><h1>Clinic timings</h1><p class="muted">Manage the booking hours shown to patients.</p></div><a class="back" href="/admin">← Back to appointments</a></header>
 <section class="card"><h2>Choose what to update</h2><p class="muted">Apply one timing to every service, or set a separate schedule for one service. Services without an override continue using the all-services timing.</p>
@@ -25,9 +25,36 @@ async function authorised(){const {data,error}=await db.auth.getUser();if(error|
 async function load(){if(!await authorised())return;const [b,o]=await Promise.all([db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single(),db.from('clinic_service_booking_settings').select('service,opens_at,closes_at')]);if(b.error||o.error){$('status').textContent='Could not load timings. Please refresh.';return}base=b.data;overrides=Object.fromEntries((o.data||[]).map(x=>[x.service,x]));showSelected();$('status').textContent='Current timings loaded.'}
 function showSelected(){const key=$('scope').value,chosen=key==='all'?base:(overrides[key]||base);$('opens').value=String(chosen.opens_at).slice(0,5);$('closes').value=String(chosen.closes_at).slice(0,5);$('xray').value=String(base.xray_opens_at).slice(0,5);$('xrayWrap').style.display=key==='all'?'block':'none';$('scopeNote').textContent=key==='all'?'Sets the default hours for all services. Existing service-specific overrides remain in place.':'Only '+key+' is changed. Other services keep their current timings.'+(overrides[key]?' This service currently has its own override.':' This service currently follows the all-services hours.')}
 $('scope').addEventListener('change',showSelected);
-$('save').addEventListener('click',async()=>{if(!await authorised())return;const key=$('scope').value,opens=$('opens').value,closes=$('closes').value;if(!opens||!closes||mins(opens)<0||mins(closes)<=mins(opens)){$('status').textContent='Closing time must be later than opening time.';return}const btn=$('save');btn.disabled=true;btn.textContent='Saving…';let error=null;
-if(key==='all'){const result=await db.from('clinic_booking_settings').update({opens_at:opens,closes_at:closes,xray_opens_at:$('xray').value,updated_at:new Date().toISOString()}).eq('id',1);error=result.error;if(!error){const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','');error=cleared.error;if(!error){base={...base,opens_at:opens,closes_at:closes,xray_opens_at:$('xray').value};overrides={}}}}
-else{const result=await db.from('clinic_service_booking_settings').upsert({service:key,opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()},{onConflict:'service'});error=result.error;if(!error)overrides[key]={service:key,opens_at:opens,closes_at:closes}}
-btn.disabled=false;btn.textContent='Save timings';$('status').style.color=error?'#b42318':'var(--green)';$('status').textContent=error?'Could not save timings. Please try again.':'Saved. Booking slots and validation will use the updated timings.';});
+$('save').addEventListener('click',async()=>{
+const status=$('status'),btn=$('save');status.className='status';status.textContent='Checking access…';
+try{
+if(!await authorised())return;
+const key=$('scope').value,opens=$('opens').value,closes=$('closes').value,xray=$('xray').value;
+if(!opens||!closes||mins(opens)<0||mins(closes)<=mins(opens)){status.className='status bad';status.textContent='NO — Changes not saved. Closing time must be later than opening time.';return}
+if(key==='all'&&(!xray||mins(xray)<0||mins(xray)>=mins(closes))){status.className='status bad';status.textContent='NO — Changes not saved. X-ray earliest time must be before closing time.';return}
+btn.disabled=true;btn.textContent='Saving…';status.textContent='Saving changes and verifying…';
+if(key==='all'){
+const result=await db.from('clinic_booking_settings').update({opens_at:opens,closes_at:closes,xray_opens_at:xray,updated_at:new Date().toISOString()}).eq('id',1).select('id,opens_at,closes_at,xray_opens_at').maybeSingle();
+if(result.error)throw result.error;
+if(!result.data)throw new Error('No settings row was updated. Check owner permissions.');
+const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','').select('service');
+if(cleared.error)throw cleared.error;
+const check=await db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single();
+if(check.error)throw check.error;
+if(String(check.data.opens_at).slice(0,5)!==opens||String(check.data.closes_at).slice(0,5)!==closes||String(check.data.xray_opens_at).slice(0,5)!==xray)throw new Error('Saved values could not be confirmed on reload.');
+const remaining=await db.from('clinic_service_booking_settings').select('service');
+if(remaining.error)throw remaining.error;
+if((remaining.data||[]).length)throw new Error('Default hours saved, but some service overrides could not be cleared.');
+base=check.data;overrides={};
+}else{
+const result=await db.from('clinic_service_booking_settings').upsert({service:key,opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()},{onConflict:'service'}).select('service,opens_at,closes_at').single();
+if(result.error)throw result.error;
+if(!result.data||result.data.service!==key||String(result.data.opens_at).slice(0,5)!==opens||String(result.data.closes_at).slice(0,5)!==closes)throw new Error('The database did not confirm the requested service timings.');
+overrides[key]=result.data;
+}
+status.className='status ok';status.textContent='YES — Changes saved and verified. '+(key==='all'?'All services now use '+opens+'–'+closes+'.':'Only '+key+' now uses '+opens+'–'+closes+'.');
+}catch(err){console.error('Clinic timings save failed:',err);status.className='status bad';status.textContent='NO — Changes were not confirmed as saved. '+(err?.message||'Please try again.')}
+finally{btn.disabled=false;btn.textContent='Save timings'}
+});
 load();
 </script></body></html>
