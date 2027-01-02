@@ -4,23 +4,6 @@ const {
 } = require('../_lib/gmail');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function getBookingSettings(service) {
-  const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
-  const url = SUPABASE_URL + '/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1';
-  const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Clinic booking hours could not be loaded.');
-  const rows = await response.json();
-  if (!Array.isArray(rows) || !rows.length) throw new Error('Clinic booking hours are not configured.');
-  const overrideUrl = SUPABASE_URL + '/rest/v1/clinic_service_booking_settings?service=eq.' + encodeURIComponent(service) + '&select=opens_at,closes_at&limit=1';
-  const overrideResponse = await fetch(overrideUrl, { headers: { apikey: key, Accept: 'application/json' } });
-  if (!overrideResponse.ok) throw new Error('Service booking hours could not be loaded.');
-  const overrides = await overrideResponse.json();
-  return Array.isArray(overrides) && overrides.length ? { ...rows[0], ...overrides[0], service_override: true } : { ...rows[0], service_override: false };
-}
-function toMinutes(value) {
-  const match = /^(?:[01]\d|2[0-3]):[0-5]\d/.exec(String(value || '').slice(0, 5));
-  return match ? Number(match[0].slice(0, 2)) * 60 + Number(match[0].slice(3, 5)) : -1;
-}
 async function getAppointment(id) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
   const url = SUPABASE_URL + '/rest/v1/appointments?id=eq.' +
@@ -76,28 +59,17 @@ module.exports = async function handler(req, res) {
     const appointment = await getAppointment(appointmentId);
     if (!appointment) return json(res, 404, { status: 'error', message: 'The appointment record was not found.' });
     const service = safeText(appointment.service || 'General Consultation', 120);
-    const settings = await getBookingSettings(service);
     const patientName = safeText(appointment.patient_name, 100);
     const patientEmail = safeText(appointment.email, 254).toLowerCase();
     const phone = safeText(appointment.phone, 18);
     const date = safeText(appointment.appointment_date, 10);
     const time = safeText(appointment.appointment_time, 5);
     const notes = safeText(appointment.symptoms, 1000);
-    const xray = /x-?ray/i.test(service);
-    const parsedDate = new Date(date + 'T00:00:00Z');
-    const timeMatch = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
-    const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-      !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date && parsedDate.getUTCDay() === 0;
+    const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(date);
+    const timeValid = time.length >= 2 && time.length <= 40;
     const phoneValid = /^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(phone);
-    const minutes = timeMatch ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : -1;
-    const opening = toMinutes(settings.opens_at);
-    const xrayOpening = toMinutes(settings.xray_opens_at);
-    const closing = toMinutes(settings.closes_at);
-    const slotMinutes = Number(settings.slot_minutes) || 30;
-    const earliest = xray && !settings.service_override ? xrayOpening : opening;
-    if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
-        opening < 0 || closing <= opening || earliest < 0 || minutes < earliest || minutes + slotMinutes > closing || (minutes - earliest) % slotMinutes !== 0) {
-      return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
+    if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeValid) {
+      return json(res, 422, { status: 'error', message: 'The saved appointment details could not be verified.' });
     }
     const accessToken = await refreshAccessToken();
     const clinicSubject = (xray ? 'Digital X-ray Appointment Request — ' : 'New Appointment Request — ') + patientName + ' (' + service + ')';
