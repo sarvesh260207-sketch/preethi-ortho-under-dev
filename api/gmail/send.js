@@ -8,7 +8,7 @@ async function getAppointment(id) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
   const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/appointments?id=eq.' +
     encodeURIComponent(id) + '&select=id,patient_name,email,phone,service,appointment_date,appointment_time,symptoms&limit=1';
-  const response = await fetch(url, { headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' } });
+  const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
   if (!response.ok) throw new Error('The saved appointment could not be verified.');
   const rows = await response.json();
   return Array.isArray(rows) && rows.length ? rows[0] : null;
