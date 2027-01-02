@@ -446,22 +446,30 @@ var appointmentId=crypto.randomUUID();
 var saved=await supabaseClient.from('appointments').insert([{id:appointmentId,patient_name:payload.name,email:payload.email,phone:payload.phone,service:payload.service,appointment_date:payload.date,appointment_time:payload.time,symptoms:payload.notes,status:'Requested'}]);
 if(saved.error)throw new Error('Appointment could not be saved to the clinic system: '+saved.error.message);
 var recordNotificationEvent=async function(status,message){try{var logged=await supabaseClient.rpc('record_appointment_notification',{p_appointment_id:appointmentId,p_status:status,p_error_message:message||null});if(logged.error)console.error('Notification status logging issue:',logged.error);}catch(logErr){console.error('Notification status logging issue:',logErr);}};
+$('st').textContent=L==='ta'
+?('நன்றி '+n+'. உங்கள் முன்பதிவு பதிவு செய்யப்பட்டது. உறுதிப்படுத்தல் மின்னஞ்சல்கள் பின்னணியில் அனுப்பப்படுகின்றன.')
+:('Thank you, '+n+'. Your appointment has been saved. Confirmation emails are being processed in the background.');
+(async function(){
+var notificationOutcomeRecorded=false;
 await recordNotificationEvent('attempted',null);
-var notificationOutcomeRecorded=false,emailConfirmed=false,emailNotice='';
 try{
 var response=await fetch('/api/gmail/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appointmentId:appointmentId})});
-if(!response.ok){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service returned HTTP '+response.status+'.';await recordNotificationEvent('failed',emailNotice);throw new Error(emailNotice);}
-var result;
-try{result=await response.json();}catch(parseErr){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service response could not be verified. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);throw new Error(emailNotice);}
-if(!result||result.status!=='success'){var backendMessage=result&&result.message?String(result.message):'Email service did not confirm the request.';notificationOutcomeRecorded=true;emailNotice='The booking is saved, but email sending was not confirmed. '+backendMessage;await recordNotificationEvent(result&&result.outcomeUnknown?'unknown':'failed',backendMessage);throw new Error(emailNotice);}
-notificationOutcomeRecorded=true;emailConfirmed=true;await recordNotificationEvent('accepted',null);
+var result=null;
+try{result=await response.json();}catch(parseErr){}
+if(response.ok&&result&&result.status==='success'){
+notificationOutcomeRecorded=true;
+await recordNotificationEvent('accepted',null);
+}else{
+var backendMessage=result&&result.message?String(result.message):('Email service returned HTTP '+response.status+'.');
+notificationOutcomeRecorded=true;
+await recordNotificationEvent(result&&result.outcomeUnknown?'unknown':'failed',backendMessage);
+console.error('Gmail API notification issue:',backendMessage);
+}
 }catch(emailErr){
-if(!notificationOutcomeRecorded){emailNotice='The booking is saved, but the email request could not be verified because of a network or browser error. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);}
+if(!notificationOutcomeRecorded)await recordNotificationEvent('unknown','The email request could not be verified because of a network or browser error.');
 console.error('Gmail API notification issue:',emailErr);
 }
-$('st').textContent=emailConfirmed
-?(L==='ta'?('நன்றி '+n+'. உங்கள் முன்பதிவு பதிவு செய்யப்பட்டது. உறுதிப்படுத்தல் மின்னஞ்சலை Inbox மற்றும் Spam/Junk கோப்புறைகளில் சரிபார்க்கவும்.'):('Thank you, '+n+'. Your appointment has been recorded. An email request was accepted by the clinic mail service; please check your inbox and Spam/Junk folder.'))
-:(L==='ta'?('நன்றி '+n+'. உங்கள் முன்பதிவு பதிவு செய்யப்பட்டது; ஆனால் மின்னஞ்சல் அனுப்பப்பட்டதா என்பதை உறுதிப்படுத்த முடியவில்லை. Inbox மற்றும் Spam/Junk கோப்புறைகளைச் சரிபார்க்கவும் அல்லது கிளினிக்கைத் தொடர்புகொள்ளவும்.'):('Thank you, '+n+'. Your appointment has been saved, but email delivery could not be confirmed. Please check your inbox and Spam/Junk folder or contact the clinic.'));
+})();
 closeModal();$('sm').style.display='flex';form.reset();
 }catch(err){
 alert(L==='ta'?'முன்பதிவை பதிவு செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது WhatsApp மூலம் தொடர்பு கொள்ளவும்.':'We could not save your appointment. Please try again or use WhatsApp booking. Details: '+err.message);
