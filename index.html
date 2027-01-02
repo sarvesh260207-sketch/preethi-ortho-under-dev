@@ -453,7 +453,7 @@ var response=await fetch('/api/gmail/send',{method:'POST',headers:{'Content-Type
 if(!response.ok){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service returned HTTP '+response.status+'.';await recordNotificationEvent('failed',emailNotice);throw new Error(emailNotice);}
 var result;
 try{result=await response.json();}catch(parseErr){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service response could not be verified. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);throw new Error(emailNotice);}
-if(!result||result.status!=='success'){var backendMessage=result&&result.message?String(result.message):'Email service did not confirm the request.';notificationOutcomeRecorded=true;emailNotice='The booking is saved, but email sending was not confirmed. '+backendMessage;await recordNotificationEvent('failed',backendMessage);throw new Error(emailNotice);}
+if(!result||result.status!=='success'){var backendMessage=result&&result.message?String(result.message):'Email service did not confirm the request.';notificationOutcomeRecorded=true;emailNotice='The booking is saved, but email sending was not confirmed. '+backendMessage;await recordNotificationEvent(result&&result.outcomeUnknown?'unknown':'failed',backendMessage);throw new Error(emailNotice);}
 notificationOutcomeRecorded=true;emailConfirmed=true;await recordNotificationEvent('accepted',null);
 }catch(emailErr){
 if(!notificationOutcomeRecorded){emailNotice='The booking is saved, but the email request could not be verified because of a network or browser error. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);}
