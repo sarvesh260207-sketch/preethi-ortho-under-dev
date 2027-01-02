@@ -429,7 +429,6 @@ window.openModal=function(){syncBookingDateMin();$('bm').style.display='flex'};
 window.openModalService=function(s){$('ss').value=s;openModal()};
 window.closeModal=function(){$('bm').style.display='none'};
 window.closeSuccessModal=function(){$('sm').style.display='none'};
-var APPS_SCRIPT_URL='https://script.google.com/macros/s/AKfycbyOm3zGQ9hXw7l0YTgF0uOryQZm2ylxZkznhawmKleT_ypJf8sulaI_rBKoPTyZAukOEA/exec';
 var SUPABASE_URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi';
 var supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -450,7 +449,7 @@ var recordNotificationEvent=async function(status,message){try{var logged=await 
 await recordNotificationEvent('attempted',null);
 var notificationOutcomeRecorded=false,emailConfirmed=false,emailNotice='';
 try{
-var response=await fetch(APPS_SCRIPT_URL,{method:'POST',mode:'cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+var response=await fetch('/api/gmail/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appointmentId:appointmentId})});
 if(!response.ok){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service returned HTTP '+response.status+'.';await recordNotificationEvent('failed',emailNotice);throw new Error(emailNotice);}
 var result;
 try{result=await response.json();}catch(parseErr){notificationOutcomeRecorded=true;emailNotice='The booking is saved, but the email service response could not be verified. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);throw new Error(emailNotice);}
@@ -458,7 +457,7 @@ if(!result||result.status!=='success'){var backendMessage=result&&result.message
 notificationOutcomeRecorded=true;emailConfirmed=true;await recordNotificationEvent('accepted',null);
 }catch(emailErr){
 if(!notificationOutcomeRecorded){emailNotice='The booking is saved, but the email request could not be verified because of a network or browser error. Please check your inbox and Spam/Junk folder.';await recordNotificationEvent('unknown',emailNotice);}
-console.error('Apps Script notification issue:',emailErr);
+console.error('Gmail API notification issue:',emailErr);
 }
 $('st').textContent=emailConfirmed
 ?(L==='ta'?('நன்றி '+n+'. உங்கள் முன்பதிவு பதிவு செய்யப்பட்டது. உறுதிப்படுத்தல் மின்னஞ்சலை Inbox மற்றும் Spam/Junk கோப்புறைகளில் சரிபார்க்கவும்.'):('Thank you, '+n+'. Your appointment has been recorded. An email request was accepted by the clinic mail service; please check your inbox and Spam/Junk folder.'))
