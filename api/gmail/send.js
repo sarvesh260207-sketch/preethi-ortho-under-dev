@@ -16,17 +16,39 @@ async function getAppointment(id) {
 async function deliver(accessToken, appointmentId, type, to, subject, body, replyTo) {
   const claim = await supabaseRpc('gmail_claim_delivery', { p_appointment_id: appointmentId, p_recipient_type: type });
   if (claim === 'sent') return true;
-  if (claim !== 'claimed') throw new Error('This email is already being processed. Please wait a moment and check again.');
+  if (claim !== 'claimed') {
+    const busyError = new Error('This email is already being processed or its delivery outcome is uncertain. Check before retrying.');
+    busyError.deliveryUnknown = true;
+    throw busyError;
+  }
+
   try {
     await sendGmailMessage(accessToken, to, subject, body, replyTo);
-    await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: 'sent', p_error: null });
-    return true;
   } catch (error) {
     try {
-      await supabaseRpc('gmail_finish_delivery', { p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: error.deliveryUnknown ? 'unknown' : 'failed', p_error: error.message });
+      await supabaseRpc('gmail_finish_delivery', {
+        p_appointment_id: appointmentId, p_recipient_type: type,
+        p_outcome: error.deliveryUnknown ? 'unknown' : 'failed', p_error: error.message
+      });
     } catch (_) { console.error('Could not record Gmail delivery failure:', type); }
     throw error;
   }
+
+  try {
+    await supabaseRpc('gmail_finish_delivery', {
+      p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: 'sent', p_error: null
+    });
+  } catch (error) {
+    const uncertain = new Error('Gmail accepted the email, but the delivery record could not be updated. Check before retrying.');
+    uncertain.deliveryUnknown = true;
+    try {
+      await supabaseRpc('gmail_finish_delivery', {
+        p_appointment_id: appointmentId, p_recipient_type: type, p_outcome: 'unknown', p_error: uncertain.message
+      });
+    } catch (_) { console.error('Could not record uncertain Gmail delivery:', type); }
+    throw uncertain;
+  }
+  return true;
 }
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { status: 'error', message: 'Method not allowed.' }); }
