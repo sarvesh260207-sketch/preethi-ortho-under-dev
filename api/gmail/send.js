@@ -14,7 +14,7 @@ async function getBookingSettings() {
   return rows[0];
 }
 function toMinutes(value) {
-  const match = /^(?:[01]\\d|2[0-3]):[0-5]\\d/.exec(String(value || '').slice(0, 5));
+  const match = /^(?:[01]\d|2[0-3]):[0-5]\d/.exec(String(value || '').slice(0, 5));
   return match ? Number(match[0].slice(0, 2)) * 60 + Number(match[0].slice(3, 5)) : -1;
 }
 async function getAppointment(id) {
