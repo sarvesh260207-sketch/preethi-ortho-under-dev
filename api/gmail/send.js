@@ -1,17 +1,17 @@
 const {
-  ADMIN_EMAIL, CLINIC_NAME, CLINIC_ADDRESS, requiredEnv, allowedOrigin, json,
+  SUPABASE_URL, ADMIN_EMAIL, CLINIC_NAME, CLINIC_ADDRESS, requiredEnv, allowedOrigin, json,
   supabaseRpc, refreshAccessToken, sendGmailMessage, safeText, validEmail
 } = require('../_lib/gmail');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 async function getBookingSettings(service) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
-  const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1';
+  const url = SUPABASE_URL + '/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1';
   const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
   if (!response.ok) throw new Error('Clinic booking hours could not be loaded.');
   const rows = await response.json();
   if (!Array.isArray(rows) || !rows.length) throw new Error('Clinic booking hours are not configured.');
-  const overrideUrl = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/clinic_service_booking_settings?service=eq.' + encodeURIComponent(service) + '&select=opens_at,closes_at&limit=1';
+  const overrideUrl = SUPABASE_URL + '/rest/v1/clinic_service_booking_settings?service=eq.' + encodeURIComponent(service) + '&select=opens_at,closes_at&limit=1';
   const overrideResponse = await fetch(overrideUrl, { headers: { apikey: key, Accept: 'application/json' } });
   if (!overrideResponse.ok) throw new Error('Service booking hours could not be loaded.');
   const overrides = await overrideResponse.json();
@@ -23,7 +23,7 @@ function toMinutes(value) {
 }
 async function getAppointment(id) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
-  const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/appointments?id=eq.' +
+  const url = SUPABASE_URL + '/rest/v1/appointments?id=eq.' +
     encodeURIComponent(id) + '&select=id,patient_name,email,phone,service,appointment_date,appointment_time,symptoms&limit=1';
   const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
   if (!response.ok) throw new Error('The saved appointment could not be verified.');
@@ -87,14 +87,14 @@ module.exports = async function handler(req, res) {
     const parsedDate = new Date(date + 'T00:00:00Z');
     const timeMatch = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
     const dateValid = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-      !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+      !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date && parsedDate.getUTCDay() === 0;
     const phoneValid = /^(?:\+?91[ -]?)?[6-9]\d{9}$/.test(phone);
     const minutes = timeMatch ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : -1;
     const opening = toMinutes(settings.opens_at);
     const xrayOpening = toMinutes(settings.xray_opens_at);
     const closing = toMinutes(settings.closes_at);
     const slotMinutes = Number(settings.slot_minutes) || 30;
-    const earliest = opening;
+    const earliest = xray && !settings.service_override ? xrayOpening : opening;
     if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
         opening < 0 || closing <= opening || earliest < 0 || minutes < earliest || minutes + slotMinutes > closing || (minutes - earliest) % slotMinutes !== 0) {
       return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
