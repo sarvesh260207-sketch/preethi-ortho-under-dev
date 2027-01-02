@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
       (xray ? 'DIGITAL X-RAY APPOINTMENT DETAILS\n' : 'APPOINTMENT DETAILS\n') +
       'Service: ' + service + '\nDate: ' + date + '\nTime: ' + time +
       '\n\nClinic address: ' + CLINIC_ADDRESS +
-      '\n\nIf you do not see this email, please check your Spam or Junk folder.\n\nRegards,\nPatient Care Team\n' + CLINIC_NAME;
+      '\n\nRegards,\nPatient Care Team\n' + CLINIC_NAME;
     const outcomes = { clinicSent: false, patientSent: false };
     const errors = [];
     let outcomeUnknown = false;
