@@ -43,9 +43,19 @@ module.exports = async function handler(req, res) {
     const date = safeText(appointment.appointment_date, 10);
     const time = safeText(appointment.appointment_time, 5);
     const notes = safeText(appointment.symptoms, 1000);
-    if (!patientName || !validEmail(patientEmail) || !date || !time) return json(res, 422, { status: 'error', message: 'The saved appointment is missing required email details.' });
-    const accessToken = await refreshAccessToken();
     const xray = /x-?ray/i.test(service);
+    const parsedDate = new Date(date + 'T00:00:00Z');
+    const timeMatch = /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+    const dateValid = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+      !Number.isNaN(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+    const phoneValid = /^(?:\\+?91[ -]?)?[6-9]\\d{9}$/.test(phone);
+    const minutes = timeMatch ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : -1;
+    const earliest = xray ? 17 * 60 : 16 * 60;
+    if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
+        minutes < earliest || minutes >= 22 * 60 || minutes % 30 !== 0) {
+      return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
+    }
+    const accessToken = await refreshAccessToken();
     const clinicSubject = (xray ? 'Digital X-ray Appointment Request — ' : 'New Appointment Request — ') + patientName + ' (' + service + ')';
     const clinicBody =
       (xray ? 'A new DIGITAL X-RAY appointment request' : 'A new appointment') +
