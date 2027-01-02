@@ -38,15 +38,15 @@ if(key==='all'){
 const result=await db.from('clinic_booking_settings').update({opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()}).eq('id',1).select('id,opens_at,closes_at,xray_opens_at').maybeSingle();
 if(result.error)throw result.error;
 if(!result.data)throw new Error('No settings row was updated. Check owner permissions.');
-const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','Digital X-ray').select('service').neq('service','Digital X-ray');
+const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','Digital X-ray').select('service');
 if(cleared.error)throw cleared.error;
 const check=await db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single();
 if(check.error)throw check.error;
-if(String(check.data.opens_at).slice(0,5)!==opens||String(check.data.closes_at).slice(0,5)!==closes||String(check.data.xray_opens_at).slice(0,5)!==xray)throw new Error('Saved values could not be confirmed on reload.');
+if(String(check.data.opens_at).slice(0,5)!==opens||String(check.data.closes_at).slice(0,5)!==closes)throw new Error('Saved values could not be confirmed on reload.');
 const remaining=await db.from('clinic_service_booking_settings').select('service').neq('service','Digital X-ray');
 if(remaining.error)throw remaining.error;
 if((remaining.data||[]).length)throw new Error('Default hours saved, but some service overrides could not be cleared.');
-base=check.data;overrides={};
+base=check.data;overrides=overrides['Digital X-ray']?{'Digital X-ray':overrides['Digital X-ray']}:{};if(!overrides['Digital X-ray'])$('xrayCloses').value=closes;validateXray(false);
 }else{
 const result=await db.from('clinic_service_booking_settings').upsert({service:key,opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()},{onConflict:'service'}).select('service,opens_at,closes_at').single();
 if(result.error)throw result.error;
