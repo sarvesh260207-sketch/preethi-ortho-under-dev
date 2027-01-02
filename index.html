@@ -380,14 +380,14 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px
 
 <div id="bm" class="md" role="dialog" aria-modal="true" aria-label="Book your visit"><div class="mb">
 <button class="x" onclick="closeModal()" aria-label="Close"><svg class="i"><use href="#x"/></svg></button>
-<span class="tag" style="margin:0">Book online</span><h3>Book your visit</h3><p>Enter your details and choose an appointment date from Monday to Saturday and a preferred time between 4:00 PM and 10:00 PM. Digital X-ray slots start at 5:00 PM. The clinic will contact you if any further confirmation is needed.</p>
+<span class="tag" style="margin:0">Book online</span><h3>Book your visit</h3><p id="bookingHoursDescription">Choose an available appointment time. Digital X-ray slots begin at 5:00 PM or the clinic opening time, whichever is later.</p>
 <form id="af" onsubmit="handleBooking(event)">
 <div><label for="pn">Full name</label><input id="pn" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name"></div>
 <div><label for="pe">Email address</label><input id="pe" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" title="Enter a valid email address, for example name@example.com." placeholder="Your email address"></div>
 <div class="fr"><div><label for="pp">Phone number</label><input id="pp" name="phone" type="tel" required inputmode="tel" pattern="(?:\+91[ -]?)?[6-9][0-9]{9}" maxlength="14" autocomplete="tel" placeholder="10-digit Indian mobile number" title="Enter a valid 10-digit Indian mobile number, optionally with +91."></div>
 <div><label for="ss">Service</label><select id="ss" required><option value="Orthopaedics">Orthopaedics</option><option value="General Check-ups">General check-ups</option><option value="Diabetes care">Diabetes care</option><option value="Digital X-ray">Digital X-ray</option><option value="Pharmacy services">Pharmacy</option></select></div></div>
 <div class="fr"><div><label for="ad">Appointment date</label><input id="ad" name="appointment_date" type="date" required></div>
-<div><label for="at">Preferred time</label><select id="at" name="appointment_time" required><option value="17:00">5:00 PM</option><option value="17:30">5:30 PM</option><option value="18:00">6:00 PM</option><option value="18:30">6:30 PM</option><option value="19:00">7:00 PM</option><option value="19:30">7:30 PM</option><option value="20:00">8:00 PM</option><option value="20:30">8:30 PM</option><option value="21:00">9:00 PM</option><option value="21:30">9:30 PM</option></select></div></div>
+<div><label for="at">Preferred time</label><select id="at" name="appointment_time" required><option value="16:00">4:00 PM</option></select></div></div>
 <div><label for="nt">Symptoms or reason for visit (optional)</label><textarea id="nt" rows="2" placeholder="Briefly describe your symptoms"></textarea></div>
 <button class="btn b1" style="width:100%" type="submit">Request appointment</button>
 </form></div></div>
@@ -432,14 +432,22 @@ window.closeSuccessModal=function(){$('sm').style.display='none'};
 var SUPABASE_URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co';
 var SUPABASE_PUBLISHABLE_KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi';
 var supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+var clinicBookingSettings={opens_at:'16:00',closes_at:'22:00',xray_opens_at:'17:00',slot_minutes:30};
+var clockMinutes=function(v){var p=String(v||'').slice(0,5).split(':').map(Number);return p.length===2&&p.every(Number.isFinite)?p[0]*60+p[1]:0};
+var clockValue=function(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+var clockLabel=function(m){var d=new Date(2000,0,1,Math.floor(m/60),m%60);return d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});};
+var refreshBookingTimeOptions=function(){var select=$('at');if(!select)return;var xray=/x-?ray/i.test($('ss').value),opening=clockMinutes(clinicBookingSettings.opens_at),earliest=xray?Math.max(opening,clockMinutes(clinicBookingSettings.xray_opens_at)):opening,closing=clockMinutes(clinicBookingSettings.closes_at),step=Number(clinicBookingSettings.slot_minutes)||30,previous=select.value,options=[];for(var m=earliest;m+step<=closing;m+=step)options.push({value:clockValue(m),label:clockLabel(m)});select.innerHTML=options.length?options.map(function(o){return '<option value="'+o.value+'">'+o.label+'</option>'}).join(''):'<option value="">No slots available</option>';select.disabled=!options.length;if(options.some(function(o){return o.value===previous}))select.value=previous;var desc=$('bookingHoursDescription');if(desc){var openLabel=clockLabel(opening),closeLabel=clockLabel(closing);desc.textContent='Clinic hours: '+openLabel+' to '+closeLabel+'. '+(xray?'Digital X-ray appointments begin at '+clockLabel(earliest)+'.':'Choose an available 30-minute appointment slot.')+' The clinic will contact you if any further confirmation is needed.';}};
+var clinicSettingsPromise=(async function(){try{var result=await supabaseClient.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at,slot_minutes').eq('id',1).single();if(result.error)throw result.error;if(result.data)clinicBookingSettings=result.data;}catch(err){console.error('Could not load live clinic booking hours; using defaults.',err);}refreshBookingTimeOptions();})();
+$('ss').addEventListener('change',refreshBookingTimeOptions);
 window.handleBooking=async function(e){
 e.preventDefault();
+await clinicSettingsPromise;
 var form=$('af'),submit=form.querySelector('button[type="submit"]'),n=$('pn').value.trim(),email=$('pe').value.trim(),p=$('pp').value.trim();
 var payload={name:n,email:email,phone:p,service:$('ss').value,date:$('ad').value,time:$('at').value,notes:$('nt').value.trim()};
 if(!form.reportValidity())return;
 var emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 if(!emailPattern.test(email)||email.length>254||email.split('@')[0].length>64||/\.\./.test(email)||/^(test|fake|noemail|none|null|example)([+._-]|@)/i.test(email)){ $('pe').setCustomValidity('Please enter a valid email address.');$('pe').reportValidity();$('pe').setCustomValidity('');$('pe').focus();return; }
-var chosen=new Date(payload.date+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);var isXray=/x-?ray/i.test(payload.service),earliest=isXray?'17:00':'16:00';if(!payload.date||Number.isNaN(chosen.getTime())||chosen<today||payload.time<earliest||payload.time>='22:00'){$('ad').value='';alert(isXray?'Digital X-ray appointments are available from 5:00 PM to 10:00 PM.':'Appointments are available from 4:00 PM to 10:00 PM.');$('ad').focus();return;}if(!/^(?:\+91[ -]?)?[6-9][0-9]{9}$/.test(payload.phone.replace(/[()]/g,''))){alert('Please enter a valid 10-digit Indian mobile number, optionally with +91.');return;}
+var chosen=new Date(payload.date+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);var isXray=/x-?ray/i.test(payload.service),openMinutes=clockMinutes(clinicBookingSettings.opens_at),earliestMinutes=isXray?Math.max(openMinutes,clockMinutes(clinicBookingSettings.xray_opens_at)):openMinutes,closeMinutes=clockMinutes(clinicBookingSettings.closes_at),selectedMinutes=clockMinutes(payload.time),slotMinutes=Number(clinicBookingSettings.slot_minutes)||30;if(!payload.date||Number.isNaN(chosen.getTime())||chosen<today||!payload.time||selectedMinutes<earliestMinutes||selectedMinutes+slotMinutes>closeMinutes||(selectedMinutes-earliestMinutes)%slotMinutes!==0){alert('Please choose an available appointment slot within the current clinic timings.');refreshBookingTimeOptions();$('ad').focus();return;}if(!/^(?:\+91[ -]?)?[6-9][0-9]{9}$/.test(payload.phone.replace(/[()]/g,''))){alert('Please enter a valid 10-digit Indian mobile number, optionally with +91.');return;}
 submit.disabled=true;submit.textContent=L==='ta'?'அனுப்புகிறது…':'Submitting…';
 try{
 var appointmentId=crypto.randomUUID();
