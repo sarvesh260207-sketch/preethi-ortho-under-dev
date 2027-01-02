@@ -65,12 +65,13 @@ module.exports = async function handler(req, res) {
       '\n\nIf you do not see this email, please check your Spam or Junk folder.\n\nRegards,\nPatient Care Team\n' + CLINIC_NAME;
     const outcomes = { clinicSent: false, patientSent: false };
     const errors = [];
+    let outcomeUnknown = false;
     try { outcomes.clinicSent = await deliver(accessToken, appointmentId, 'clinic', ADMIN_EMAIL, clinicSubject, clinicBody, patientEmail); }
-    catch (error) { errors.push('Clinic notification: ' + error.message); }
+    catch (error) { if (error.deliveryUnknown) outcomeUnknown = true; errors.push('Clinic notification: ' + error.message); }
     try { outcomes.patientSent = await deliver(accessToken, appointmentId, 'patient', patientEmail, patientSubject, patientBody, ADMIN_EMAIL); }
-    catch (error) { errors.push('Patient receipt: ' + error.message); }
+    catch (error) { if (error.deliveryUnknown) outcomeUnknown = true; errors.push('Patient receipt: ' + error.message); }
     if (outcomes.clinicSent && outcomes.patientSent) return json(res, 200, { status: 'success', ...outcomes, message: 'Both appointment emails were accepted by Gmail.' });
-    return json(res, 502, { status: 'error', ...outcomes, message: errors.join(' ') || 'One or more appointment emails could not be sent.' });
+    return json(res, 502, { status: 'error', ...outcomes, outcomeUnknown, message: errors.join(' ') || 'One or more appointment emails could not be sent.' });
   } catch (error) {
     console.error('Appointment Gmail delivery failed:', error.message);
     return json(res, 503, { status: 'error', message: error.message || 'Email service temporarily unavailable.' });
