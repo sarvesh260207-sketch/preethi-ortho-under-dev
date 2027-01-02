@@ -17,7 +17,7 @@
 
 </main><script>
 const $=id=>document.getElementById(id);
-const URL='https://vrlwpzbnnmkrfzvkfswc.supabase.co',KEY='sb_publishable_yA_CUvWBlU5yAvoq4AOgLg_bsixOEUi',ADMIN='preethiod2026@gmail.com';
+const URL='https://zplzwbhmjqaffqeruzzf.supabase.co',KEY='sb_publishable_-NhrVTfo4NRUDCXNVIygQA_hZtUD6-P',ADMIN='preethiod2026@gmail.com';
 if(!window.supabase?.createClient){$('status').className='status bad';$('status').textContent='Could not load the secure settings connection. Please check your internet connection and refresh.';throw new Error('Supabase client library did not load from either CDN.')}
 const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let base=null,overrides={},dotTimer=null,dotStep=0,saving=false;
@@ -26,41 +26,60 @@ const mins=v=>{const p=String(v||'').slice(0,5).split(':').map(Number);return p.
 function stopLoading(){if(dotTimer!==null){clearInterval(dotTimer);dotTimer=null}dotStep=0}function setStatus(kind,message){stopLoading();const el=$('status');el.className='status'+(kind?' '+kind:'');el.textContent=message}function setLoading(message){stopLoading();const el=$('status');el.className='status loading';el.replaceChildren(document.createTextNode(message+' '));const dots=document.createElement('span');dots.className='status-dots';dots.setAttribute('aria-hidden','true');for(let i=0;i<3;i++){const dot=document.createElement('i');dot.textContent='.';dots.appendChild(dot)}el.appendChild(dots);const nodes=[...dots.children];dotTimer=setInterval(()=>{nodes.forEach((node,i)=>{node.style.opacity=i===dotStep? '1':'.15'});dotStep=(dotStep+1)%3},180);nodes.forEach((node,i)=>node.style.opacity=i===0?'1':'.15')}
 async function withTimeout(promise,message){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),12000)})])}finally{clearTimeout(timer)}}
 async function authorised(){const {data,error}=await db.auth.getUser();if(error||data.user?.email?.toLowerCase()!==ADMIN){location.href='/admin';return false}return true}
-async function load(){try{$('status').className='status';$('status').textContent='Checking admin access…';if(!await withTimeout(authorised(),'Admin session check timed out. Please sign in again and refresh.'))return;$('status').className='status';$('status').textContent='Loading common clinic timings…';const b=await withTimeout(db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single(),'Clinic settings request timed out. Check your connection and refresh.');if(b.error)throw b.error;if(!b.data)throw new Error('The clinic settings row was not found.');base=b.data;$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the main clinic timings.';validateInputs(false);$('status').className='status';$('status').textContent='Common clinic timings loaded. Select a service only when you want to fetch its timings.'}catch(err){console.error('Clinic timings load failed:',err);$('status').className='status bad';$('status').textContent='Could not load clinic timings. '+(err?.message||'Please refresh and try again.');$('save').disabled=true}}
+async function load(){try{$('status').className='status';$('status').textContent='Checking admin access…';if(!await withTimeout(authorised(),'Admin session check timed out. Please sign in again and refresh.'))return;$('status').className='status';$('status').textContent='Loading common clinic timings…';const b=await withTimeout(db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at,updated_at').eq('id',1).single(),'Clinic settings request timed out. Check your connection and refresh.');if(b.error)throw b.error;if(!b.data)throw new Error('The clinic settings row was not found.');base=b.data;$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the main clinic timings.';validateInputs(false);$('status').className='status';$('status').textContent='Common clinic timings loaded. Select a service only when you want to fetch its timings.'}catch(err){console.error('Clinic timings load failed:',err);$('status').className='status bad';$('status').textContent='Could not load clinic timings. '+(err?.message||'Please refresh and try again.');$('save').disabled=true}}
 let selectionRequest=0;
-async function showSelected(){const key=$('scope').value;if(!base||saving)return;const requestId=++selectionRequest;if(key==='all'){stopLoading();$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the timings set here.';validateInputs(false);setStatus('','Common clinic timings ready. No service fetch is running.');return}setLoading('Fetching '+key+' timings');$('save').disabled=true;$('opens').value='';$('closes').value='';$('opens').disabled=true;$('closes').disabled=true;try{const result=await withTimeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at').eq('service',key).maybeSingle(),'Fetching '+key+' timings timed out. Please try selecting the service again.');if(requestId!==selectionRequest||$('scope').value!==key)return;if(result.error)throw result.error;const chosen=result.data||base;if(result.data)overrides[key]=result.data;else delete overrides[key];$('opens').value=String(chosen.opens_at).slice(0,5);$('closes').value=String(chosen.closes_at).slice(0,5);$('opens').disabled=false;$('closes').disabled=false;$('scopeNote').textContent=result.data?'Only '+key+' is changed. The individual timings saved for this service are shown below.':'This service currently follows the main clinic timings. You can set different timings here.';validateInputs(false);setStatus('',result.data?key+' timings fetched from the booking settings and displayed in the edit fields.':'No individual override exists for '+key+'. Current booking website hours are displayed in the edit fields.')}catch(err){if(requestId!==selectionRequest)return;console.error('Service timings fetch failed:',err);$('opens').disabled=true;$('closes').disabled=true;setStatus('bad','NO — Could not fetch '+key+' timings. '+(err?.message||'Please try again.'))}}
-function validateInputs(showStatus=true){const opens=$('opens').value,closes=$('closes').value;let message='';$('closes').min=opens||'';$('opens').max=closes||'';const openMinutes=mins(opens),closeMinutes=mins(closes);if(!opens||!closes||openMinutes<0||closeMinutes<0||openMinutes>=1440||closeMinutes>=1440||closeMinutes<=openMinutes)message='NO — Invalid timings. Closing time must be later than opening time on the same day.';$('opens').setCustomValidity(message?'Please choose a valid opening time.':'');$('closes').setCustomValidity(message?'Closing time must be later than opening time.':'');$('save').disabled=!!message||!base;if(showStatus){$('status').className=message?'status bad':'status';$('status').textContent=message||'Timings are valid. You can save.'}return !message}
+async function showSelected(){const key=$('scope').value;if(!base||saving)return;const requestId=++selectionRequest;if(key==='all'){stopLoading();$('opens').disabled=false;$('closes').disabled=false;$('opens').value=String(base.opens_at).slice(0,5);$('closes').value=String(base.closes_at).slice(0,5);$('scopeNote').textContent='All services, including Digital X-ray, will follow the timings set here.';validateInputs(false);setStatus('','Common clinic timings ready. No service fetch is running.');return}setLoading('Fetching '+key+' timings');$('save').disabled=true;$('opens').value='';$('closes').value='';$('opens').disabled=true;$('closes').disabled=true;try{const result=await withTimeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').eq('service',key).maybeSingle(),'Fetching '+key+' timings timed out. Please try selecting the service again.');if(requestId!==selectionRequest||$('scope').value!==key)return;if(result.error)throw result.error;const chosen=result.data||base;if(result.data)overrides[key]=result.data;else delete overrides[key];$('opens').value=String(chosen.opens_at).slice(0,5);$('closes').value=String(chosen.closes_at).slice(0,5);$('opens').disabled=false;$('closes').disabled=false;$('scopeNote').textContent=result.data?'Only '+key+' is changed. The individual timings saved for this service are shown below.':'This service currently follows the main clinic timings. You can set different timings here.';validateInputs(false);setStatus('',result.data?key+' timings fetched from the booking settings and displayed in the edit fields.':'No individual override exists for '+key+'. Current booking website hours are displayed in the edit fields.')}catch(err){if(requestId!==selectionRequest)return;console.error('Service timings fetch failed:',err);$('opens').disabled=true;$('closes').disabled=true;setStatus('bad','NO — Could not fetch '+key+' timings. '+(err?.message||'Please try again.'))}}
+function validateInputs(showStatus=true){const opens=$('opens').value,closes=$('closes').value;let message='';$('closes').min=opens||'';$('opens').max=closes||'';const openMinutes=mins(opens),closeMinutes=mins(closes);if(!opens||!closes||openMinutes<17*60||closeMinutes>22*60||openMinutes>=1440||closeMinutes>=1440||closeMinutes<=openMinutes)message='NO — Invalid timings. Closing time must be later than opening time on the same day.';$('opens').setCustomValidity(message?'Please choose a valid opening time.':'');$('closes').setCustomValidity(message?'Closing time must be later than opening time.':'');$('save').disabled=!!message||!base;if(showStatus){$('status').className=message?'status bad':'status';$('status').textContent=message||'Timings are valid. You can save.'}return !message}
 
 $('scope').addEventListener('change',()=>{if(!saving)showSelected()});['opens','closes'].forEach(id=>$(id).addEventListener('input',()=>validateInputs(true)));
 $('save').addEventListener('click',async()=>{
-const status=$('status'),btn=$('save');if(saving)return;saving=true;btn.disabled=true;setLoading('Checking access');
-try{
-if(!await authorised())return;
-const key=$('scope').value,opens=$('opens').value,closes=$('closes').value;
-if(!validateInputs(true)){status.textContent='NO — Changes not saved. Closing time must be later than opening time.';return}
-btn.disabled=true;btn.textContent='Saving…';setLoading('Saving changes and verifying');
-if(key==='all'){
-const result=await db.from('clinic_booking_settings').update({opens_at:opens,closes_at:closes,xray_opens_at:opens,updated_at:new Date().toISOString()}).eq('id',1).select('id,opens_at,closes_at,xray_opens_at').maybeSingle();
-if(result.error)throw result.error;
-if(!result.data)throw new Error('No settings row was updated. Check owner permissions.');
-const cleared=await db.from('clinic_service_booking_settings').delete().neq('service','').select('service');
-if(cleared.error)throw cleared.error;
-const check=await db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at').eq('id',1).single();
-if(check.error)throw check.error;
-if(String(check.data.opens_at).slice(0,5)!==opens||String(check.data.closes_at).slice(0,5)!==closes||String(check.data.xray_opens_at).slice(0,5)!==opens)throw new Error('Saved values could not be confirmed on reload.');
-const remaining=await db.from('clinic_service_booking_settings').select('service');
-if(remaining.error)throw remaining.error;
-if((remaining.data||[]).length)throw new Error('Default hours saved, but some service overrides could not be cleared.');
-base=check.data;overrides={};
-}else{
-const result=await db.from('clinic_service_booking_settings').upsert({service:key,opens_at:opens,closes_at:closes,updated_at:new Date().toISOString()},{onConflict:'service'}).select('service,opens_at,closes_at').single();
-if(result.error)throw result.error;
-if(!result.data||result.data.service!==key||String(result.data.opens_at).slice(0,5)!==opens||String(result.data.closes_at).slice(0,5)!==closes)throw new Error('The database did not confirm the requested service timings.');
-overrides[key]=result.data;
-}
-status.className='status ok';status.textContent='YES — Changes saved and verified. '+(key==='all'?'All services, including Digital X-ray, now use '+opens+'–'+closes+'.':'Only '+key+' now uses '+opens+'–'+closes+'.');
-}catch(err){console.error('Clinic timings save failed:',err);status.className='status bad';status.textContent='NO — Changes were not confirmed as saved. '+(err?.message||'Please try again.')}
-finally{stopLoading();saving=false;btn.textContent='Save clinic timings';if($('opens').disabled||$('closes').disabled){btn.disabled=true}else{validateInputs(false)}}
+ if(saving)return;
+ saving=true;
+ const btn=$('save');
+ btn.disabled=true;
+ setLoading('Checking access and latest saved timings');
+ try{
+  if(!await authorised())return;
+  const key=$('scope').value,opens=$('opens').value,closes=$('closes').value;
+  if(!validateInputs(true))throw new Error('Closing time must be later than opening time, within 5:00 PM–10:00 PM.');
+  if(!base||!base.updated_at)throw new Error('The latest database version is unavailable. Reload the editor before saving.');
+  const expectedServiceUpdatedAt=key==='all'?null:(overrides[key]?.updated_at||null);
+  setLoading('Saving '+(key==='all'?'all service timings':key)+' atomically');
+  const saved=await withTimeout(db.rpc('save_clinic_booking_timing',{
+   p_scope:key,p_opens_at:opens,p_closes_at:closes,
+   p_expected_base_updated_at:base.updated_at,
+   p_expected_service_updated_at:expectedServiceUpdatedAt
+  }),'Saving timings timed out. The result is unknown; reload before trying again.');
+  if(saved.error)throw saved.error;
+  const baseCheck=await withTimeout(db.from('clinic_booking_settings').select('opens_at,closes_at,xray_opens_at,updated_at').eq('id',1).single(),'Saved settings verification timed out.');
+  if(baseCheck.error)throw baseCheck.error;
+  base=baseCheck.data;
+  if(key==='all'){
+   const remaining=await withTimeout(db.from('clinic_service_booking_settings').select('service'),'Service override verification timed out.');
+   if(remaining.error)throw remaining.error;
+   if((remaining.data||[]).length)throw new Error('The main timing saved, but service overrides remain. Reload and inspect before making another change.');
+   overrides={};
+   $('opens').value=String(base.opens_at).slice(0,5);
+   $('closes').value=String(base.closes_at).slice(0,5);
+   $('scopeNote').textContent='All services, including Digital X-ray, now use the main clinic timing.';
+   setStatus('ok','YES — All services now use '+String(base.opens_at).slice(0,5)+'–'+String(base.closes_at).slice(0,5)+'. Database values were re-fetched and verified.');
+  }else{
+   const serviceCheck=await withTimeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').eq('service',key).single(),'Service timing verification timed out.');
+   if(serviceCheck.error)throw serviceCheck.error;
+   if(serviceCheck.data.service!==key||String(serviceCheck.data.opens_at).slice(0,5)!==opens||String(serviceCheck.data.closes_at).slice(0,5)!==closes)throw new Error('The database returned values different from the requested service timing.');
+   overrides[key]=serviceCheck.data;
+   $('opens').value=String(serviceCheck.data.opens_at).slice(0,5);
+   $('closes').value=String(serviceCheck.data.closes_at).slice(0,5);
+   setStatus('ok','YES — '+key+' saved and verified as '+opens+'–'+closes+'. Other services were not modified.');
+  }
+ }catch(err){
+  console.error('Clinic timings save failed:',err);
+  setStatus('bad','NO — Timing update was not confirmed. '+(err?.message||'Please reload and try again.'));
+ }finally{
+  stopLoading();saving=false;btn.textContent='Save clinic timings';
+  btn.disabled=!base||$('opens').disabled||$('closes').disabled;
+  if(!btn.disabled)validateInputs(false);
+ }
 });
 
 load();
