@@ -15,7 +15,7 @@ async function getBookingSettings(service) {
   const overrideResponse = await fetch(overrideUrl, { headers: { apikey: key, Accept: 'application/json' } });
   if (!overrideResponse.ok) throw new Error('Service booking hours could not be loaded.');
   const overrides = await overrideResponse.json();
-  return Array.isArray(overrides) && overrides.length ? { ...rows[0], ...overrides[0] } : rows[0];
+  return Array.isArray(overrides) && overrides.length ? { ...rows[0], ...overrides[0], service_override: true } : { ...rows[0], service_override: false };
 }
 function toMinutes(value) {
   const match = /^(?:[01]\d|2[0-3]):[0-5]\d/.exec(String(value || '').slice(0, 5));
@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
     const xrayOpening = toMinutes(settings.xray_opens_at);
     const closing = toMinutes(settings.closes_at);
     const slotMinutes = Number(settings.slot_minutes) || 30;
-    const earliest = xray ? Math.max(opening, xrayOpening) : opening;
+    const earliest = xray ? (settings.service_override ? opening : Math.max(opening, xrayOpening)) : opening;
     if (patientName.length < 2 || !validEmail(patientEmail) || !phoneValid || !dateValid || !timeMatch ||
         opening < 0 || closing <= opening || earliest < 0 || minutes < earliest || minutes + slotMinutes > closing || (minutes - earliest) % slotMinutes !== 0) {
       return json(res, 422, { status: 'error', message: 'The saved appointment details do not match the clinic booking rules.' });
