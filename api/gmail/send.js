@@ -4,14 +4,18 @@ const {
 } = require('../_lib/gmail');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-async function getBookingSettings() {
+async function getBookingSettings(service) {
   const key = requiredEnv('SUPABASE_SERVICE_ROLE_KEY');
   const url = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/clinic_booking_settings?id=eq.1&select=opens_at,closes_at,xray_opens_at,slot_minutes&limit=1';
   const response = await fetch(url, { headers: { apikey: key, Accept: 'application/json' } });
   if (!response.ok) throw new Error('Clinic booking hours could not be loaded.');
   const rows = await response.json();
   if (!Array.isArray(rows) || !rows.length) throw new Error('Clinic booking hours are not configured.');
-  return rows[0];
+  const overrideUrl = 'https://vrlwpzbnnmkrfzvkfswc.supabase.co/rest/v1/clinic_service_booking_settings?service=eq.' + encodeURIComponent(service) + '&select=opens_at,closes_at&limit=1';
+  const overrideResponse = await fetch(overrideUrl, { headers: { apikey: key, Accept: 'application/json' } });
+  if (!overrideResponse.ok) throw new Error('Service booking hours could not be loaded.');
+  const overrides = await overrideResponse.json();
+  return Array.isArray(overrides) && overrides.length ? { ...rows[0], ...overrides[0] } : rows[0];
 }
 function toMinutes(value) {
   const match = /^(?:[01]\d|2[0-3]):[0-5]\d/.exec(String(value || '').slice(0, 5));
@@ -71,11 +75,11 @@ module.exports = async function handler(req, res) {
   try {
     const appointment = await getAppointment(appointmentId);
     if (!appointment) return json(res, 404, { status: 'error', message: 'The appointment record was not found.' });
-    const settings = await getBookingSettings();
+    const service = safeText(appointment.service || 'General Consultation', 120);
+    const settings = await getBookingSettings(service);
     const patientName = safeText(appointment.patient_name, 100);
     const patientEmail = safeText(appointment.email, 254).toLowerCase();
     const phone = safeText(appointment.phone, 18);
-    const service = safeText(appointment.service || 'General Consultation', 120);
     const date = safeText(appointment.appointment_date, 10);
     const time = safeText(appointment.appointment_time, 5);
     const notes = safeText(appointment.symptoms, 1000);
