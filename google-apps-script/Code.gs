@@ -128,9 +128,6 @@ function validateAppointment(a) {
 
   var todayIndia = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
   if (a.date < todayIndia) throw new Error("Past dates cannot be booked.");
-  if (date.getUTCDay() === 0) {
-    throw new Error("Online appointments are not available on Sundays. Please choose Monday to Saturday.");
-  }
 
   var timeParts = a.time.split(":").map(Number);
   var minutes = timeParts[0] * 60 + timeParts[1];
