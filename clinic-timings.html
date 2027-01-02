@@ -83,7 +83,7 @@ const nextOpen=minutes($('clinicOpens').value),nextClose=minutes($('clinicCloses
 if(conflicts.length){const names=conflicts.map(r=>r.service+' ('+label(r.opens_at)+'–'+label(r.closes_at)+')').join(', ');status('clinicStatus','bad','Cannot save: these saved service schedules would fall outside the new clinic hours: '+names+'. Correct those service schedules first.');$('saveClinic').disabled=true;return false}
 $('saveClinic').disabled=!loaded||saving;return true}
 function validateService(){if(!base||!loaded)return false;const msg=validatePair($('serviceOpens').value,$('serviceCloses').value,'service');if(msg){status('serviceStatus','bad',msg);$('saveService').disabled=true;return false}$('saveService').disabled=saving;return true}
-async function fetchBaseAndAll(){if(!await authorised())return false;loading('clinicStatus','Fetching current clinic timings');loading('serviceStatus','Fetching configured service timings');enableBase(false);enableService(false);$('service').disabled=true;$('retry').classList.add('hidden');
+async function fetchBaseAndAll(){loading('clinicStatus','Checking admin access');loading('serviceStatus','Checking admin access');if(!await authorised())return false;loading('clinicStatus','Fetching current clinic timings');loading('serviceStatus','Fetching configured service timings');enableBase(false);enableService(false);$('service').disabled=true;$('retry').classList.add('hidden');
 const [b,s]=await Promise.all([
  timeout(db.from('clinic_booking_settings').select('id,opens_at,closes_at,xray_opens_at,slot_minutes,updated_at').eq('id',1).single(),'Clinic timings request timed out.'),
  timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').order('service'),'Service timings request timed out.')
@@ -110,11 +110,14 @@ timeout(db.from('clinic_service_booking_settings').select('service,opens_at,clos
 if(isAll){if(time(freshBase.data.opens_at)!==open||time(freshBase.data.closes_at)!==close||time(freshBase.data.xray_opens_at)!==open)throw new Error('Saved clinic timings did not match the submitted values after refetch.')}
 else{const saved=(freshService.data||[]).find(r=>r.service===key);if(!saved||time(saved.opens_at)!==open||time(saved.closes_at)!==close)throw new Error('Saved '+key+' timings did not match the submitted values after refetch.')}
 base=freshBase.data;serviceRows=Object.fromEntries((freshService.data||[]).map(r=>[r.service,r]));setBaseFields();
-if(!isAll){const result=await timeout(db.from('clinic_service_booking_settings').select('service,opens_at,closes_at,updated_at').eq('service',key).maybeSingle(),'Refreshing selected service timed out.');if(result.error)throw result.error;selectedServiceRow=result.data}else{selectedServiceRow=null}
-const finalOpen=isAll?base.opens_at:(selectedServiceRow?.opens_at||(key==='Digital X-ray'?base.xray_opens_at:base.opens_at)),finalClose=isAll?base.closes_at:(selectedServiceRow?.closes_at||base.closes_at);
-if(time(finalOpen)!==open||time(finalClose)!==close)throw new Error('The editor could not confirm the final displayed values.');
+selectedServiceRow=serviceRows[key]||null;
+const finalOpen=selectedServiceRow?selectedServiceRow.opens_at:(key==='Digital X-ray'?base.xray_opens_at:base.opens_at),finalClose=selectedServiceRow?selectedServiceRow.closes_at:base.closes_at;
+if(!isAll&&(!selectedServiceRow||time(finalOpen)!==open||time(finalClose)!==close))throw new Error('The editor could not confirm the final displayed values.');
+if(isAll&& (time(base.opens_at)!==open||time(base.closes_at)!==close))throw new Error('The editor could not confirm the final clinic values.');
+$('serviceOpens').value=time(finalOpen);$('serviceCloses').value=time(finalClose);
+$('serviceSummary').innerHTML=selectedServiceRow?'<strong>Custom schedule saved for '+key+':</strong> '+label(finalOpen)+' – '+label(finalClose)+' · Verified from database.':'<strong>This service uses the clinic-wide operating hours.</strong> '+label(finalOpen)+' – '+label(finalClose)+(key==='Digital X-ray'?' (clinic X-ray opening time applies).':'')+' No individual service schedule is saved.';
 if(isAll){$('clinicOpens').value=time(base.opens_at);$('clinicCloses').value=time(base.closes_at);status(statusId,'ok','Clinic timings updated successfully. Database values were refetched and verified.')}
-else{$('serviceOpens').value=time(finalOpen);$('serviceCloses').value=time(finalClose);$('serviceSummary').innerHTML='<strong>Custom schedule saved for '+key+':</strong> '+label(finalOpen)+' – '+label(finalClose+'')+' · Verified from database.';status(statusId,'ok',key+' timings updated successfully. Database values were refetched and verified.')}
+else{status(statusId,'ok',key+' timings updated successfully. Database values were refetched and verified.')}
 }catch(err){console.error('Timing save failed:',err);status(statusId,'bad','Unable to save '+(isAll?'clinic':key)+' timings. The database rejected or did not confirm the change. '+(err.message||'Please try again.'))}
 finally{stopDots();saving=false;$('service').disabled=false;enableBase(true);enableService(true);validateClinic();validateService()}}
 $('service').addEventListener('change',()=>{if(!saving)fetchSelectedService()});
